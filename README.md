@@ -1,6 +1,6 @@
-# TurfSpot
+# TurfKaro
 
-TurfSpot is a comprehensive turf booking application with three modules: Admin, Owner, and User. This app allows users to view and book turf grounds, owners to manage their turfs and bookings, and admins to oversee all activities within the platform.
+TurfKaro is a comprehensive turf booking application with three modules: Admin, Owner, and User. This app allows users to view and book turf grounds, owners to manage their turfs and bookings, and admins to oversee all activities within the platform.
 
 ## Features
 
@@ -54,11 +54,11 @@ TurfSpot is a comprehensive turf booking application with three modules: Admin, 
 
 1. Clone the repository
    ```bash
-   git clone https://github.com/RijoKsd/TurfSpot.git
+   git clone https://github.com/RijoKsd/TurfKaro.git
    ```
 2. Install dependencies for both client and server
    ```bash
-   cd TurfSpot
+   cd TurfKaro
    npm install
    cd server
    npm install
