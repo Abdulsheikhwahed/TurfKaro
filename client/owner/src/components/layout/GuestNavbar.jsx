@@ -33,11 +33,12 @@ const GuestNavbar = () => {
         </div>
         <Link to="/" className="btn btn-ghost normal-case text-xl">
           <img
-            src="/logo.png"
+            src="/TurfKaro-logo.png"
             alt="TurfKaro"
-            className="h-10 w-10 mask mask-squircle"
+            className="h-10 w-30
+            mask mask"
           />
-          TurfKaro
+
         </Link>
       </div>
       <div className="navbar-center hidden lg:flex">

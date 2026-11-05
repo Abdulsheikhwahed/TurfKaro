@@ -13,7 +13,7 @@ const TurfCard = ({ turf }) => {
         />
       </figure>
       <div className="card-body">
-        <h2 className="card-title">{turf.name}</h2>
+        <h1 className="card-title">{turf.name}</h1>
         <div className="flex flex-wrap gap-2 mt-2">
           {turf.sportTypes.map((sport, index) => (
             <span key={index} className="badge badge-outline">

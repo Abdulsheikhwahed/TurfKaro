@@ -30,7 +30,7 @@ const Turf = () => {
       <SearchTurf onSearch={handleSearch} />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {loading
-          ? Array.from({ length: 3 }).map((_, index) => (
+          ? Array.from({ length: 3}).map((_, index) => (
               <TurfCardSkeleton key={`skeleton-${index}`} />
             ))
           : (filteredTurfs.length > 0 ? filteredTurfs : turfs).map((turf) => (

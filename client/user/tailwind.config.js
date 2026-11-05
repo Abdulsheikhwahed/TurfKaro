@@ -10,6 +10,11 @@ export default {
       colors: {
         primary: "#22c55e",
         "primary-focus": "#16a34a",
+
+        //turfkaro brand colors update
+               lime: "#B5F333",
+               green: "#003B2E",
+               dark: "#002820",
       },
       backgroundImage:{
         "banner": "url('/r.png')",

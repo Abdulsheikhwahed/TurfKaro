@@ -21,11 +21,11 @@ const AuthenticatedNavbar = ({ toggleSidebar }) => {
         </button>
         <Link to={path} className="btn btn-ghost normal-case text-xl max-sm:p-0">
           <img
-            src="/logo.png"
+            src="/TurfKaro-logo.png"
             alt="TurfKaro"
-            className="h-10 w-10 mask mask-squircle"
+            className="h-10 w-15 mask"
           />
-          TurfKaro
+
         </Link>
       </div>
       <div className="navbar-end">
