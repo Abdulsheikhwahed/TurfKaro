@@ -1,3 +1,5 @@
+
+import { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import ThemeSwitcher from "../common/ThemeSwitcher.jsx";
 import { logout } from "../../redux/slices/authSlice.js";
@@ -6,10 +8,33 @@ import { useDispatch } from "react-redux";
 export default function AuthNavbar() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  // Detect current theme
+  const [isDarkMode, setIsDarkMode] = useState(
+    document.documentElement.getAttribute("data-theme") === "dark"
+  );
+
+  // Watch for theme changes
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDarkMode(
+        document.documentElement.getAttribute("data-theme") === "dark"
+      );
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
   const handleLogout = () => {
     dispatch(logout());
     navigate("/", { replace: true });
   };
+
   return (
     <div className="navbar bg-base-100 fixed top-0 z-50 shadow-md">
       <div className="navbar-start">
@@ -30,59 +55,58 @@ export default function AuthNavbar() {
               />
             </svg>
           </label>
+
           <ul
             tabIndex={0}
             className="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52"
           >
-            <li>
-              <Link to="/auth">Home</Link>
-            </li>
-            <li>
-              <Link to="/auth/turfs">Turfs</Link>
-            </li>
-            <li>
-              <Link to="/auth/booking-history">My Bookings</Link>
-            </li>
+            <li><Link to="/auth">Home</Link></li>
+            <li><Link to="/auth/turfs">Turfs</Link></li>
+            <li><Link to="/auth/booking-history">My Bookings</Link></li>
             <li>
               <NavLink
                 to="/auth/become-owner"
-                className={({ isActive }) => (isActive ? "text-accent" : "")}
+                className={({ isActive }) =>
+                  isActive ? "text-accent" : ""
+                }
               >
                 Become an Owner
               </NavLink>
             </li>
           </ul>
         </div>
+
         <Link to="/auth" className="btn btn-ghost normal-case text-xl">
           <img
-            src="/logo.png"
+            src={
+              isDarkMode
+                ? "/TurfKaro-logo-dark-bg.png"
+                : "/TurfKaro-logo.png"
+            }
             alt="TurfKaro"
-            className="h-10 w-10 mask mask-squircle"
+            className="h-10 w-30 object-contain"
           />
-          TurfKaro
         </Link>
       </div>
+
       <div className="navbar-center hidden lg:flex">
         <ul className="menu menu-horizontal px-1">
-          <li>
-            <Link to="/auth">Home</Link>
-          </li>
-          <li>
-            <Link to="/auth/turfs">Turfs</Link>
-          </li>
-          <li>
-            <Link to="/auth/booking-history">My Bookings</Link>
-          </li>
+          <li><Link to="/auth">Home</Link></li>
+          <li><Link to="/auth/turfs">Turfs</Link></li>
+          <li><Link to="/auth/booking-history">My Bookings</Link></li>
           <li>
             <NavLink
               to="/auth/become-owner"
-              className={({ isActive }) => (isActive ? "text-accent" : "")}
+              className={({ isActive }) =>
+                isActive ? "text-accent" : ""
+              }
             >
               Become an Owner
             </NavLink>
           </li>
         </ul>
       </div>
+
       <div className="navbar-end">
         <ThemeSwitcher />
         <button className="btn btn-ghost" onClick={handleLogout}>

@@ -1,23 +1,27 @@
+
 import { useState } from "react";
 
-const Carousel = ({slides}) => {
+const Carousel = ({ slides, children }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
-
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % slides.length);
   };
 
   const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+    setCurrentSlide(
+      (prev) => (prev - 1 + slides.length) % slides.length
+    );
   };
 
   return (
-    <div className="relative w-full h-[400px] overflow-hidden">
+    <div className="relative w-full h-[550px] md:h-[650px] overflow-hidden">
+
+      {/* Background Images */}
       {slides.map((slide, index) => (
         <div
           key={index}
-          className={`absolute top-0 left-0 w-full h-full transition-opacity duration-500 ease-in-out ${
+          className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
             index === currentSlide ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -28,17 +32,34 @@ const Carousel = ({slides}) => {
           />
         </div>
       ))}
-      <div className="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
-        <button onClick={prevSlide} className="btn btn-circle">
+
+      {/* Dark Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#001a13] via-[#001a13]/85 to-transparent" />
+
+      {/* Hero Content */}
+      <div className="relative z-10 h-full flex items-center">
+        {children}
+      </div>
+
+      {/* Carousel Controls */}
+      <div className="absolute z-20 flex justify-between left-4 right-4 md:left-8 md:right-8 top-1/2 -translate-y-1/2">
+        <button
+          onClick={prevSlide}
+          className="btn btn-circle bg-black/50 border-none text-white hover:bg-black/80"
+        >
           ❮
         </button>
-        <button onClick={nextSlide} className="btn btn-circle">
+
+        <button
+          onClick={nextSlide}
+          className="btn btn-circle bg-black/50 border-none text-white hover:bg-black/80"
+        >
           ❯
         </button>
       </div>
+
     </div>
   );
 };
-
 
 export default Carousel;
