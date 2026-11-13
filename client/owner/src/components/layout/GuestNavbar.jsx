@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
-import ThemeSwitcher from "../common/ThemeSwitcher.jsx";
+import ThemeSwitcher from "../common/ThemeSwitcher";
+import Logo from "../common/Logo";
 
 const GuestNavbar = () => {
   return (
-    <div className="navbar bg-base-100 fixed top-0 z-50 shadow-md">
+    <div className="navbar bg-base-100 fixed top-0 z-50 shadow-md animate-slide-in-top">
       <div className="navbar-start">
         <div className="dropdown">
           <label tabIndex={0} className="btn btn-ghost lg:hidden">
@@ -22,6 +23,7 @@ const GuestNavbar = () => {
               />
             </svg>
           </label>
+
           <ul
             tabIndex={0}
             className="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52"
@@ -31,16 +33,12 @@ const GuestNavbar = () => {
             </li>
           </ul>
         </div>
-        <Link to="/" className="btn btn-ghost normal-case text-xl">
-          <img
-            src="/TurfKaro-logo.png"
-            alt="TurfKaro"
-            className="h-10 w-30
-            mask mask"
-          />
 
+        <Link to="/" className="btn btn-ghost normal-case text-xl">
+          <Logo />
         </Link>
       </div>
+
       <div className="navbar-center hidden lg:flex">
         <ul className="menu menu-horizontal px-1">
           <li>
@@ -48,10 +46,11 @@ const GuestNavbar = () => {
           </li>
         </ul>
       </div>
+
       <div className="navbar-end">
         <ThemeSwitcher />
-        <Link to="/signup" className="btn btn-primary btn-outline">
-          Sign up
+        <Link to="/login" className="btn btn-ghost">
+          Login
         </Link>
       </div>
     </div>

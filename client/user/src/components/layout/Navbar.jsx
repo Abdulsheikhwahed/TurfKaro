@@ -1,28 +1,8 @@
-
-import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import ThemeSwitcher from "../common/ThemeSwitcher";
+import Logo from "../common/Logo";
 
 const Navbar = () => {
-  const [isDarkMode, setIsDarkMode] = useState(
-    document.documentElement.getAttribute("data-theme") === "dark"
-  );
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setIsDarkMode(
-        document.documentElement.getAttribute("data-theme") === "dark"
-      );
-    });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <div className="navbar bg-base-100 fixed top-0 z-50 shadow-md animate-slide-in-top">
       <div className="navbar-start">
@@ -43,40 +23,32 @@ const Navbar = () => {
               />
             </svg>
           </label>
-
           <ul
             tabIndex={0}
             className="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52"
           >
-            <Link to="/" className="btn btn-ghost focus:bg-transparent active:bg-transparent">
-              Home
-            </Link>
-            <Link to="/turfs" className="btn btn-ghost focus:bg-transparent active:bg-transparent">
-              Turfs
-            </Link>
+            <li>
+              <Link to="/">Home</Link>
+            </li>
+            <li>
+              <Link to="/turfs">Turfs</Link>
+            </li>
           </ul>
         </div>
-
         <Link to="/" className="btn btn-ghost normal-case text-xl">
-          <img
-            src={
-              isDarkMode
-                ? "/TurfKaro-logo-dark-bg.png"
-                : "/TurfKaro-logo.png"
-            }
-            alt="TurfKaro"
-            className="h-10 w-30 object-contain"
-          />
+          <Logo />
         </Link>
       </div>
-
       <div className="navbar-center hidden lg:flex">
         <ul className="menu menu-horizontal px-1">
-          <li><Link to="/">Home</Link></li>
-          <li><Link to="/turfs">Turfs</Link></li>
+          <li>
+            <Link to="/">Home</Link>
+          </li>
+          <li>
+            <Link to="/turfs">Turfs</Link>
+          </li>
         </ul>
       </div>
-
       <div className="navbar-end">
         <ThemeSwitcher />
         <Link to="/login" className="btn btn-ghost">

@@ -1,34 +1,12 @@
-
-import { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import ThemeSwitcher from "../common/ThemeSwitcher.jsx";
+import Logo from "../common/Logo.jsx";
 import { logout } from "../../redux/slices/authSlice.js";
 import { useDispatch } from "react-redux";
 
 export default function AuthNavbar() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
-  // Detect current theme
-  const [isDarkMode, setIsDarkMode] = useState(
-    document.documentElement.getAttribute("data-theme") === "dark"
-  );
-
-  // Watch for theme changes
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setIsDarkMode(
-        document.documentElement.getAttribute("data-theme") === "dark"
-      );
-    });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-
-    return () => observer.disconnect();
-  }, []);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -66,9 +44,7 @@ export default function AuthNavbar() {
             <li>
               <NavLink
                 to="/auth/become-owner"
-                className={({ isActive }) =>
-                  isActive ? "text-accent" : ""
-                }
+                className={({ isActive }) => (isActive ? "text-accent" : "")}
               >
                 Become an Owner
               </NavLink>
@@ -77,15 +53,7 @@ export default function AuthNavbar() {
         </div>
 
         <Link to="/auth" className="btn btn-ghost normal-case text-xl">
-          <img
-            src={
-              isDarkMode
-                ? "/TurfKaro-logo-dark-bg.png"
-                : "/TurfKaro-logo.png"
-            }
-            alt="TurfKaro"
-            className="h-10 w-30 object-contain"
-          />
+          <Logo />
         </Link>
       </div>
 
@@ -97,9 +65,7 @@ export default function AuthNavbar() {
           <li>
             <NavLink
               to="/auth/become-owner"
-              className={({ isActive }) =>
-                isActive ? "text-accent" : ""
-              }
+              className={({ isActive }) => (isActive ? "text-accent" : "")}
             >
               Become an Owner
             </NavLink>
