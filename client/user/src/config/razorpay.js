@@ -15,7 +15,7 @@ export const handlePayment = async (order,user) => {
       amount: order.amount,
       currency: order.currency,
       order_id: order.id, // Make sure this is included
-      name: "TurfSpot",
+      name: "Turfkaro",
       description: "Book a spot for your next adventure",
 
       handler: function (response) {
@@ -31,7 +31,7 @@ export const handlePayment = async (order,user) => {
         email: user.email,
         contact: "",
       },
-     
+
     };
     const rzp1 = new window.Razorpay(options);
     rzp1.open();

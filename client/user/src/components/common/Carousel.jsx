@@ -1,8 +1,19 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const Carousel = ({ slides, children }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
+
+  // Automatically change slides every 4 seconds
+  useEffect(() => {
+    if (!slides || slides.length <= 1) return;
+
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [slides.length]);
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % slides.length);
@@ -33,7 +44,7 @@ const Carousel = ({ slides, children }) => {
         </div>
       ))}
 
-      {/* Dark Gradient Overlay */}
+      {/* Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-r from-[#001a13] via-[#001a13]/85 to-transparent" />
 
       {/* Hero Content */}
@@ -41,7 +52,7 @@ const Carousel = ({ slides, children }) => {
         {children}
       </div>
 
-      {/* Carousel Controls */}
+      {/* Navigation Buttons */}
       <div className="absolute z-20 flex justify-between left-4 right-4 md:left-8 md:right-8 top-1/2 -translate-y-1/2">
         <button
           onClick={prevSlide}
