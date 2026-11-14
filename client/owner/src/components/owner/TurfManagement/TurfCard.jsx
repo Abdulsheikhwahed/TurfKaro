@@ -1,7 +1,20 @@
-import React from "react";
+import React, { useState } from "react";
 import { Edit2, Trash2, Clock, MapPin, Tag, Star } from "lucide-react";
 
-const TurfCard = ({ turf, onEdit }) => {
+const TurfCard = ({ turf, onEdit, onDelete }) => {
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      await onDelete(turf);
+    } finally {
+      setDeleting(false);
+      setConfirming(false);
+    }
+  };
+
   return (
     <div className="card bg-base-100 shadow-xl h-full">
       <figure className="px-4 pt-4">
@@ -44,6 +57,14 @@ const TurfCard = ({ turf, onEdit }) => {
           ))}
         </div>
         <div className="card-actions justify-end mt-4">
+          {onDelete && (
+            <button
+              className="btn btn-error btn-outline btn-sm"
+              onClick={() => setConfirming(true)}
+            >
+              <Trash2 size={14} className="mr-1" /> Delete
+            </button>
+          )}
           <button
             className="btn btn-primary btn-sm"
             onClick={() => onEdit(turf)}
@@ -52,6 +73,34 @@ const TurfCard = ({ turf, onEdit }) => {
           </button>
         </div>
       </div>
+
+      {confirming && (
+        <div className="modal modal-open">
+          <div className="modal-box">
+            <h3 className="font-bold text-lg">Delete {turf.name}?</h3>
+            <p className="py-4">
+              This removes the turf, its photo and its reviews. It can&#39;t be
+              undone.
+            </p>
+            <div className="modal-action">
+              <button
+                className="btn"
+                onClick={() => setConfirming(false)}
+                disabled={deleting}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn btn-error"
+                onClick={handleDelete}
+                disabled={deleting}
+              >
+                {deleting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

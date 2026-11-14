@@ -1,4 +1,5 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import axiosInstance from "../useAxiosInstance";
 
 const useTurfManagement = () => {
@@ -9,7 +10,6 @@ const useTurfManagement = () => {
   const fetchTurfs = async () => {
     setIsLoading(true);
     try {
-      // Replace this with your actual API call
       const response = await axiosInstance.get("/api/owner/turf/all");
       const result = await response.data;
       setTurfs(result);
@@ -22,7 +22,6 @@ const useTurfManagement = () => {
 
   const addTurf = async (newTurf) => {
     try {
-      // Replace this with your actual API call
       const response = await fetch("/api/turfs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -50,11 +49,11 @@ const useTurfManagement = () => {
 
   const deleteTurf = async (id) => {
     try {
-      // Replace this with your actual API call
-      await fetch(`/api/turfs/${id}`, { method: "DELETE" });
-      setTurfs((prev) => prev.filter((turf) => turf.id !== id));
+      await axiosInstance.delete(`/api/owner/turf/${id}`);
+      setTurfs((prev) => prev.filter((turf) => turf._id !== id));
+      toast.success("Turf deleted");
     } catch (err) {
-      setError("Failed to delete turf");
+      toast.error(err.response?.data?.message || "Failed to delete turf");
     }
   };
 

@@ -3,6 +3,7 @@ import cloudinary from "../../utils/cloudinary.js";
 import Turf from "../../models/turf.model.js";
 import chalk from "chalk";
 import Review from "../../models/review.model.js"
+import Booking from "../../models/booking.model.js";
 
 export const turfRegister = async (req, res) => {
   const image = req.file.path;
@@ -56,7 +57,7 @@ export const getTurfByOwner = async (req, res) => {
         };
       })
     );
- 
+
     return res.status(200).json(turfsWithAvgRating);
   } catch (err) {
     console.error("Error getting turfs by ownerId", err);
@@ -74,7 +75,7 @@ export const editTurfById = async (req, res) => {
   if (req.body.sportsType) {
     sportTypes.push(sportsType);
   }
- 
+
 
   const updatedTurfData = {
     ...otherDetails,
@@ -98,6 +99,48 @@ export const editTurfById = async (req, res) => {
       .json({ success: true, message: "Turf updated successfully", allTurfs });
   } catch (err) {
     console.log(err.message);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+// delete turf by id
+export const deleteTurfById = async (req, res) => {
+  const owner = req.owner.id;
+  const { id } = req.params;
+
+  try {
+    const turf = await Turf.findOne({ _id: id, owner });
+    if (!turf) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Turf not found" });
+    }
+
+    const bookingCount = await Booking.countDocuments({ turf: id });
+    if (bookingCount > 0) {
+      return res.status(409).json({
+        success: false,
+        message: `This turf has ${bookingCount} booking(s), so it can't be deleted.`,
+      });
+    }
+
+    // remove the photo from Cloudinary (a failure here shouldn't block the delete)
+    const match = turf.image?.match(/\/upload\/(?:v\d+\/)?(.+)\.[a-z0-9]+$/i);
+    if (match) {
+      try {
+        await cloudinary.uploader.destroy(match[1]);
+      } catch (e) {
+        console.error(chalk.yellow("Cloudinary delete failed:"), e.message);
+      }
+    }
+
+    await Review.deleteMany({ turf: id });
+    await turf.deleteOne();
+
+    return res
+      .status(200)
+      .json({ success: true, message: "Turf deleted successfully", id });
+  } catch (err) {
+    console.error(chalk.red(err.message));
     return res.status(500).json({ success: false, message: err.message });
   }
 };

@@ -5,7 +5,8 @@ import TurfCardSkeleton from "./TurfCardSkeleton";
 import TurfCard from "./TurfCard";
 
 const TurfManagement = () => {
-  const { turfs, isLoading, error, fetchTurfs, editTurf } = useTurfManagement();
+  const { turfs, isLoading, error, fetchTurfs, editTurf, deleteTurf } =
+    useTurfManagement();
   const [editingTurf, setEditingTurf] = useState(null);
 
   useEffect(() => {
@@ -14,6 +15,10 @@ const TurfManagement = () => {
 
   const handleEdit = (turf) => {
     setEditingTurf(turf);
+  };
+
+  const handleDelete = async (turf) => {
+    await deleteTurf(turf._id);
   };
 
   const handleSaveEdit = (updatedTurf, turfId) => {
@@ -53,7 +58,11 @@ const TurfManagement = () => {
                   turfId={turf._id}
                 />
               ) : (
-                <TurfCard turf={turf} onEdit={() => handleEdit(turf)} />
+                <TurfCard
+                  turf={turf}
+                  onEdit={() => handleEdit(turf)}
+                  onDelete={handleDelete}
+                />
               )}
             </div>
           ))}
