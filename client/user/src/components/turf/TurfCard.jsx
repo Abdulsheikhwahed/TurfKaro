@@ -11,7 +11,7 @@ const TurfCard = ({ turf }) => {
   )}`;
 
   return (
-    <div className="card bg-base-100 shadow-xl animate-bounce-fade-in">
+    <div className="card bg-base-100 shadow-xl animate-fade-in">
       <figure>
         <img
           src={turf.image}
