@@ -51,6 +51,11 @@ const TurfDetails = () => {
     }
   };
 
+  // Opens Google Maps with a search for this turf (no API key needed)
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${turf.name}, ${turf.location}`
+  )}`;
+
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-slide-in-left">
@@ -117,6 +122,15 @@ const TurfDetails = () => {
             />
           </div>
           <div className="card-actions">
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-outline btn-primary btn-lg w-full"
+            >
+              <MapPin className="w-5 h-5" />
+              View on Map
+            </a>
             <button
               className="btn btn-primary btn-lg w-full"
               onClick={handleReservation}
@@ -127,7 +141,7 @@ const TurfDetails = () => {
         </div>
       </div>
       <div className="mt-12">
-         <Reviews turfId={id} />
+        <Reviews turfId={id} />
       </div>
     </div>
   );
