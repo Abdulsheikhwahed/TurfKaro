@@ -1,6 +1,6 @@
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import { MapPin } from "lucide-react";
+import { MapPin, Star, Clock, ArrowRight } from "lucide-react";
 
 const TurfCard = ({ turf }) => {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
@@ -10,50 +10,74 @@ const TurfCard = ({ turf }) => {
     `${turf.name}, ${turf.location}`
   )}`;
 
+  const hasRating = turf.reviewCount > 0 && turf.avgRating > 0;
+
   return (
-    <div className="card bg-base-100 shadow-xl animate-fade-in">
-      <figure>
-        <img
-          src={turf.image}
-          alt={turf.name}
-          className="w-full h-48 object-cover"
-        />
-      </figure>
-      <div className="card-body">
-        <h1 className="card-title">{turf.name}</h1>
-        <div className="flex items-start gap-2 text-sm opacity-80">
-          <MapPin className="w-4 h-4 mt-0.5 shrink-0" />
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-tk-border bg-tk-surface font-ui transition-shadow duration-200 hover:shadow-xl">
+      <div className="relative h-56 overflow-hidden bg-tk-surface-2 sm:h-60">
+        {turf.image && (
+          <img
+            src={turf.image}
+            alt={turf.name}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        )}
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 font-mono text-xs font-semibold text-white backdrop-blur-sm">
+          <Star className="h-3.5 w-3.5 fill-lime text-lime" />
+          {hasRating ? turf.avgRating.toFixed(1) : "New"}
+        </span>
+        <span className="absolute right-3 top-3 rounded-full bg-tk-accent px-3 py-1 font-mono text-sm font-semibold text-tk-on-accent">
+          ₹{turf.pricePerHour}/hr
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <h3 className="font-display text-2xl leading-tight text-tk-text">
+          {turf.name}
+        </h3>
+
+        <p className="flex items-start gap-2 text-sm text-tk-muted">
+          <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
           <span className="line-clamp-2">{turf.location}</span>
-        </div>
-        <div className="flex flex-wrap gap-2 mt-2">
+        </p>
+
+        <div className="flex flex-wrap gap-2">
           {turf.sportTypes.map((sport, index) => (
-            <span key={index} className="badge badge-outline">
+            <span
+              key={index}
+              className="rounded-full bg-tk-surface-2 px-3 py-1 text-xs font-medium text-tk-muted"
+            >
               {sport}
             </span>
           ))}
         </div>
-        <p className="mt-2">
-          Open: {turf.openTime} - {turf.closeTime}
+
+        <p className="mt-auto flex items-center gap-2 pt-1 text-sm text-tk-muted">
+          <Clock className="h-4 w-4 shrink-0" />
+          Open: {turf.openTime} – {turf.closeTime}
         </p>
-        <div className="card-actions justify-end mt-4">
+
+        <div className="grid grid-cols-2 gap-3 pt-1">
           <a
             href={mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-outline btn-primary btn-sm"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-tk-border text-sm font-semibold text-tk-text transition-colors hover:border-tk-accent"
           >
-            <MapPin className="w-4 h-4" />
-            Map
+            <MapPin className="h-4 w-4" />
+            View on Map
           </a>
           <Link
             to={isLoggedIn ? `/auth/turf/${turf._id}` : `/turf/${turf._id}`}
-            className="btn btn-outline btn-primary btn-sm"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-tk-accent text-sm font-semibold text-tk-on-accent transition hover:brightness-95"
           >
-            View Details
+            View More
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

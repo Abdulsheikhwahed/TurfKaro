@@ -12,13 +12,30 @@ export default {
         "primary-focus": "#16a34a",
 
         //turfkaro brand colors update
-               lime: "#B5F333",
-               green: "#003B2E",
-               dark: "#002820",
+        lime: "#B5F333",
+        green: "#003B2E",
+        dark: "#002820",
+
+        // Theme-aware colors for the new design (values live in index.css)
+        tk: {
+          bg: "var(--tk-bg)",
+          text: "var(--tk-text)",
+          muted: "var(--tk-muted)",
+          surface: "var(--tk-surface)",
+          "surface-2": "var(--tk-surface-2)",
+          border: "var(--tk-border)",
+          accent: "var(--tk-accent)",
+          "on-accent": "var(--tk-on-accent)",
+        },
       },
-      backgroundImage:{
-        "banner": "url('/r.png')",
-      }
+      fontFamily: {
+        display: ["Alatsi", "sans-serif"],
+        ui: ['"Instrument Sans"', "sans-serif"],
+        mono: ['"Source Code Pro"', "monospace"],
+      },
+      backgroundImage: {
+        banner: "url('/r.png')",
+      },
     },
   },
   plugins: [daisyui, animations],

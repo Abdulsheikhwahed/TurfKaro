@@ -1,13 +1,36 @@
 import chalk from "chalk";
 import Turf from "../../models/turf.model.js";
 import TimeSlot from "../../models/timeSlot.model.js";
+import Review from "../../models/review.model.js";
 import { format, parseISO, startOfDay } from "date-fns";
 
 // get all turfs
 export const getAllTurfs = async (req, res) => {
   try {
-    const turfs = await Turf.find({});
-    return res.status(200).json({ turfs });
+    const turfs = await Turf.find({}).lean();
+
+    // average rating and number of reviews for every turf
+    const stats = await Review.aggregate([
+      {
+        $group: {
+          _id: "$turf",
+          avgRating: { $avg: "$rating" },
+          reviewCount: { $sum: 1 },
+        },
+      },
+    ]);
+    const byTurf = new Map(stats.map((s) => [String(s._id), s]));
+
+    const withRatings = turfs.map((turf) => {
+      const s = byTurf.get(String(turf._id));
+      return {
+        ...turf,
+        avgRating: s ? s.avgRating : 0,
+        reviewCount: s ? s.reviewCount : 0,
+      };
+    });
+
+    return res.status(200).json({ turfs: withRatings });
   } catch (err) {
     console.log(chalk.red("Error in getAllTurfs"), err);
     return res.status(500).json({ message: err.message });

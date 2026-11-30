@@ -1,16 +1,18 @@
 const TurfCardSkeleton = () => {
   return (
-    <div className="card bg-base-100 shadow-xl animate-pulse ">
-      <div className="h-48 bg-base-300"></div>
-      <div className="card-body">
-        <div className="h-6 bg-base-300 rounded w-3/4"></div>
-        <div className="flex flex-wrap gap-2 mt-4">
-          <div className="h-6 bg-base-300 rounded w-16"></div>
-          <div className="h-6 bg-base-300 rounded w-16"></div>
+    <div className="animate-pulse overflow-hidden rounded-2xl border border-tk-border bg-tk-surface">
+      <div className="h-56 bg-tk-surface-2 sm:h-60" />
+      <div className="space-y-3 p-5">
+        <div className="h-7 w-3/4 rounded bg-tk-surface-2" />
+        <div className="h-4 w-full rounded bg-tk-surface-2" />
+        <div className="flex gap-2">
+          <div className="h-6 w-16 rounded-full bg-tk-surface-2" />
+          <div className="h-6 w-16 rounded-full bg-tk-surface-2" />
         </div>
-        <div className="h-4 bg-base-300 rounded w-1/2 mt-2"></div>
-        <div className="card-actions justify-end mt-4">
-          <div className="h-10 bg-base-300 rounded w-32"></div>
+        <div className="h-4 w-1/2 rounded bg-tk-surface-2" />
+        <div className="grid grid-cols-2 gap-3 pt-2">
+          <div className="h-11 rounded-full bg-tk-surface-2" />
+          <div className="h-11 rounded-full bg-tk-surface-2" />
         </div>
       </div>
     </div>

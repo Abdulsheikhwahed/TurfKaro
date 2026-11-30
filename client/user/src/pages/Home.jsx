@@ -1,98 +1,131 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "motion/react";
-import Carousel from "../components/common/Carousel";
-import Footer from "../components/layout/Footer";
-import useTurfData from "../hooks/useTurfData";
-import TurfCard from "../components/turf/TurfCard";
-import TurfCardSkeleton from "../components/ui/TurfCardSkeleton";
-import ScrollBackground from "../components/common/ScrollBackground";
 import { useSelector } from "react-redux";
+import { ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
+import Footer from "../components/layout/Footer";
+import TurfExplorer from "../components/turf/TurfExplorer";
+import ScrollBackground from "../components/common/ScrollBackground";
 
 import banner1 from "/banner-1.png";
 import banner2 from "/banner-2.jpeg";
 import banner3 from "/banner-3.jpeg";
 
+const slides = [banner1, banner2, banner3];
+
 const Home = () => {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
-  const { turfs, loading } = useTurfData();
+  const turfCount = useSelector((state) => state.turf.turfs.length);
+  const [current, setCurrent] = useState(0);
 
-  const slides = [banner1, banner2, banner3];
+  // Change the banner every 5 seconds
+  useEffect(() => {
+    const id = setInterval(() => setCurrent((i) => (i + 1) % slides.length), 5000);
+    return () => clearInterval(id);
+  }, []);
+
+  const go = (i) => setCurrent((i + slides.length) % slides.length);
+
+  const scrollToTurfs = () =>
+    document.getElementById("featured")?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <div className="min-h-screen bg-base-100 text-base-content">
+    <div className="min-h-screen bg-tk-bg font-ui text-tk-text">
+      {/* Hero */}
+      <section className="mx-auto max-w-7xl px-4 pt-2 sm:px-6">
+        <div className="relative isolate flex min-h-[520px] items-center overflow-hidden rounded-[2rem] border border-tk-border bg-[#070A0E]">
+          {slides.map((src, i) => (
+            <img
+              key={src}
+              src={src}
+              alt=""
+              aria-hidden="true"
+              className={`absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-1000 ${
+                i === current ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ))}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#070A0E] via-[#070A0E]/85 to-[#070A0E]/20" />
+          <div
+            className="absolute inset-0 -z-10"
+            style={{
+              background:
+                "radial-gradient(60% 70% at 90% 0%, var(--tk-glow), transparent 70%)",
+            }}
+          />
 
-      {/* Full Width Hero Banner */}
-      <Carousel slides={slides}>
-        <div className="container mx-auto px-8 md:px-16 lg:px-24">
-          <div className="max-w-2xl">
-
-            <motion.h1
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              className="text-4xl md:text-6xl font-bold text-white leading-tight"
-            >
+          <div className="relative max-w-2xl px-8 py-16 md:px-16">
+            {turfCount > 0 && (
+              <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-xs font-semibold tracking-wide text-white">
+                <span className="h-2 w-2 rounded-full bg-lime" />
+                {turfCount} TURFS READY TO BOOK
+              </span>
+            )}
+            <h1 className="font-display text-5xl leading-tight text-white md:text-7xl">
               Welcome to TurfKaro
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-              className="text-lg md:text-xl text-gray-200 py-6 max-w-xl"
-            >
-              Find your perfect turf. Book your next match.
-              Play with your team.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.5 }}
-            >
-              <Link
-                to={isLoggedIn ? "/auth/turfs" : "/signup"}
-                className="btn bg-lime text-green border-lime hover:brightness-95"
+            </h1>
+            <p className="mt-5 max-w-xl text-lg text-slate-300">
+              Find your perfect multi-sport turf. Lock your evening slot in
+              seconds and hit the pitch with your squad.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button
+                onClick={scrollToTurfs}
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-lime px-6 text-sm font-semibold text-[#142600] hover:brightness-95"
               >
-                Get Started
+                Explore Turfs
+                <ArrowDown className="h-4 w-4" />
+              </button>
+              <Link
+                to={isLoggedIn ? "/auth/booking-history" : "/signup"}
+                className="inline-flex h-12 items-center rounded-full border border-white/20 bg-white/5 px-6 text-sm font-semibold text-white backdrop-blur hover:bg-white/10"
+              >
+                {isLoggedIn ? "My Bookings" : "Create account"}
               </Link>
-            </motion.div>
+            </div>
+          </div>
 
+          <div className="absolute bottom-6 right-6 flex items-center gap-3 md:bottom-8 md:right-10">
+            <button
+              onClick={() => go(current - 1)}
+              aria-label="Previous banner"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur hover:bg-white/20"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <div className="flex items-center gap-1.5">
+              {slides.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setCurrent(i)}
+                  aria-label={`Show banner ${i + 1}`}
+                  className={`h-1.5 rounded-full transition-all ${
+                    i === current ? "w-6 bg-lime" : "w-1.5 bg-white/40"
+                  }`}
+                />
+              ))}
+            </div>
+            <button
+              onClick={() => go(current + 1)}
+              aria-label="Next banner"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur hover:bg-white/20"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
           </div>
         </div>
-      </Carousel>
+      </section>
 
-      {/* Featured Turfs, with the sports icons drifting behind as you scroll */}
-      <section className="relative overflow-hidden py-8">
-      <ScrollBackground />
-      <div className="relative z-10 container mx-auto p-4 animate-slide-in-left">
-
-        <h2 className="text-3xl font-bold mb-6">
-          Featured Turfs
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {loading
-            ? Array.from({ length: 3 }).map((_, index) => (
-                <TurfCardSkeleton key={`skeleton-${index}`} />
-              ))
-            : turfs
-                .slice(0, 3)
-                .map((turf) => (
-                  <TurfCard key={turf._id} turf={turf} />
-                ))}
+      {/* Featured turfs, with the sports icons drifting behind as you scroll */}
+      <section id="featured" className="relative overflow-hidden">
+        <ScrollBackground />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6">
+          <TurfExplorer
+            title="Featured Turfs"
+            subtitle="Browse arenas, compare hourly rates, and book your slot."
+            limit={6}
+            viewAllTo={isLoggedIn ? "/auth/turfs" : "/turfs"}
+          />
         </div>
-
-        <div className="text-center mt-8">
-          <Link
-            to={isLoggedIn ? "/auth/turfs" : "/turfs"}
-            className="btn btn-primary"
-          >
-            View More Turfs
-          </Link>
-        </div>
-
-      </div>
       </section>
 
       <Footer />
