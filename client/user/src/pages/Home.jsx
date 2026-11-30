@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import Carousel from "../components/common/Carousel";
@@ -6,6 +5,7 @@ import Footer from "../components/layout/Footer";
 import useTurfData from "../hooks/useTurfData";
 import TurfCard from "../components/turf/TurfCard";
 import TurfCardSkeleton from "../components/ui/TurfCardSkeleton";
+import ScrollBackground from "../components/common/ScrollBackground";
 import { useSelector } from "react-redux";
 
 import banner1 from "/banner-1.png";
@@ -62,8 +62,10 @@ const Home = () => {
         </div>
       </Carousel>
 
-      {/* Featured Turfs */}
-      <div className="container mx-auto p-4 animate-slide-in-left">
+      {/* Featured Turfs, with the sports icons drifting behind as you scroll */}
+      <section className="relative overflow-hidden py-8">
+      <ScrollBackground />
+      <div className="relative z-10 container mx-auto p-4 animate-slide-in-left">
 
         <h2 className="text-3xl font-bold mb-6">
           Featured Turfs
@@ -91,6 +93,7 @@ const Home = () => {
         </div>
 
       </div>
+      </section>
 
       <Footer />
     </div>
