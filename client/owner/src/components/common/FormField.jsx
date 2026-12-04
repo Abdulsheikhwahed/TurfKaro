@@ -9,7 +9,7 @@
     <input
       type={type}
       placeholder={name}
-      className="input input-bordered "
+      className="input input-bordered focus:border-green-600 focus:outline-green-600 "
       {...register(name)}
     />
     {error && <span className="text-error text-xs">{error.message}</span>}

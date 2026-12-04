@@ -28,7 +28,7 @@ const AuthenticatedNavbar = ({ toggleSidebar }) => {
       </div>
       <div className="navbar-end">
         <ThemeSwitcher />
-        <button className="btn btn-primary btn-outline" onClick={handleLogout}>
+        <button className="btn btn-primary" onClick={handleLogout}>
           Logout
         </button>
       </div>

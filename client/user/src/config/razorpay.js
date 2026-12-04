@@ -19,12 +19,13 @@ export const handlePayment = async (order,user) => {
       description: "Book a spot for your next adventure",
 
       handler: function (response) {
-         if (response.error) {
-          toast.error(response.error.message);
-          reject(response.error);
-        } else {
-          resolve(response);
-        }
+        if (response?.error) reject(response.error);
+        else resolve(response);
+      },
+      modal: {
+        ondismiss: function () {
+          reject(new Error("Payment window closed. No payment was confirmed."));
+        },
       },
       prefill: {
         name: user.name,
@@ -33,6 +34,10 @@ export const handlePayment = async (order,user) => {
       },
 
     };
+    if (typeof window.Razorpay !== "function") {
+      reject(new Error("Razorpay checkout could not be loaded. Please refresh and try again."));
+      return;
+    }
     const rzp1 = new window.Razorpay(options);
     rzp1.open();
   });

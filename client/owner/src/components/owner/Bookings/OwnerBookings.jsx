@@ -3,6 +3,9 @@ import BookingsSkeleton from "./BookingsSkeleton";
 import { format, subHours, subMinutes } from "date-fns";
 import { ArrowUpDown, Calendar, Clock, User, IndianRupee } from "lucide-react";
 import Avatar from "react-avatar";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import axiosInstance from "@hooks/useAxiosInstance";
 
 const OwnerBookings = () => {
   const {
@@ -14,6 +17,11 @@ const OwnerBookings = () => {
     sortConfig,
     requestSort,
   } = useOwnerBookings();
+
+  const [turfs, setTurfs] = useState([]);
+  const [blockForm, setBlockForm] = useState({ turfId: "", startTime: "", endTime: "", reason: "Maintenance/private event" });
+  useEffect(() => { axiosInstance.get("/api/owner/turf/all").then((r) => setTurfs(r.data || [])).catch(() => {}); }, []);
+  const submitBlock = async (e) => { e.preventDefault(); try { await axiosInstance.post("/api/owner/bookings/block-slot", blockForm); toast.success("Slot blocked"); setBlockForm({ ...blockForm, startTime: "", endTime: "" }); } catch (err) { toast.error(err.response?.data?.message || "Unable to block slot"); } };
 
   if (loading) return <BookingsSkeleton />;
   if (error) return <div className="alert alert-error shadow-lg">{error}</div>;
@@ -34,9 +42,15 @@ const OwnerBookings = () => {
   return (
     <div className="p-4 md:p-6 bg-base-200 min-h-screen">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-2xl md:text-3xl font-bold mb-4 md:mb-6 text-primary">
-          Bookings Overview
-        </h1>
+        <h1 className="text-2xl md:text-3xl font-bold mb-4 md:mb-6 text-primary">Bookings Overview</h1>
+        <form onSubmit={submitBlock} className="card bg-base-100 shadow p-4 mb-6 space-y-3">
+          <h2 className="text-lg font-bold">Block a turf slot</h2>
+          <p className="text-sm opacity-70">Reserve a time for maintenance or a private event. Existing bookings cannot be overwritten.</p>
+          <select required className="select select-bordered" value={blockForm.turfId} onChange={(e)=>setBlockForm({...blockForm,turfId:e.target.value})}><option value="">Choose turf</option>{turfs.map(t=><option key={t._id} value={t._id}>{t.name}</option>)}</select>
+          <div className="grid md:grid-cols-2 gap-3"><input required type="datetime-local" className="input input-bordered" value={blockForm.startTime} onChange={(e)=>setBlockForm({...blockForm,startTime:e.target.value})}/><input required type="datetime-local" className="input input-bordered" value={blockForm.endTime} onChange={(e)=>setBlockForm({...blockForm,endTime:e.target.value})}/></div>
+          <input className="input input-bordered" value={blockForm.reason} onChange={(e)=>setBlockForm({...blockForm,reason:e.target.value})} placeholder="Reason"/>
+          <button type="submit" className="btn btn-primary">Block Slot</button>
+        </form>
 
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 md:mb-6 gap-4">
           <select

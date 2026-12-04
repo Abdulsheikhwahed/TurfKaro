@@ -7,7 +7,6 @@ import Turf from "./components/turf/Turf";
 import TurfDetails from "./components/turf/TurfDetails";
 import BecomeOwner from "./features/becomeOwner/BecomeOwner";
 import ProtectedLayout from "./layouts/ProtectedLayout";
-import Reservation from "./components/Reservation";
 import TurfBookingHistory from "./components/turf/TurfBookingHistory";
 import NotFound from "./components/common/NotFound";
 
@@ -57,10 +56,6 @@ const router = createBrowserRouter([
         element: <TurfDetails />,
       },
 
-      {
-        path: "reserve/:id",
-        element: <Reservation />,
-      },
       {
         path: "become-owner",
         element: <BecomeOwner />,

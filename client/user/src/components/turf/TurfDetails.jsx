@@ -10,7 +10,7 @@ import DateSelection from "../Reservation/DateSelection";
 import TimeSelection from "../Reservation/TimeSelection";
 import DurationSelection from "../Reservation/DurationSelection";
 import ReservationSummary from "../Reservation/ReservationSummary";
-import { MapPin, Clock, Activity, ArrowLeft, Share2, Sun, Droplets, Armchair, BriefcaseMedical, Users, Wrench, Zap, ParkingCircle } from "lucide-react";
+import { MapPin, Clock, Activity, ArrowLeft, Share2, Sun, Droplets, Armchair, BriefcaseMedical, Users, Wrench, Zap, ParkingCircle, CreditCard, Banknote } from "lucide-react";
 
 const TurfDetails = () => {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
@@ -20,6 +20,7 @@ const TurfDetails = () => {
   const { averageRating } = useReviews(id);
   const [selectedPhoto, setSelectedPhoto] = useState(0);
   const [addKit, setAddKit] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("online");
   const [selectedSports, setSelectedSports] = useState([]);
   const booking = useReservation(addKit);
 
@@ -27,7 +28,7 @@ const TurfDetails = () => {
   const turf = turfs.find((t) => t._id === id);
   if (!turf) return <div className="mx-auto mt-24 max-w-5xl px-4"><div className="alert alert-warning">Turf not found</div></div>;
 
-  const photos = [turf.image || "/banner-1.png", turf.image || "/banner-2.jpeg", turf.image || "/banner-3.jpeg"];
+  const photos = (turf.images?.length ? turf.images : [turf.image]).filter(Boolean);
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${turf.name}, ${turf.location}`)}`;
   const price = Number(booking.pricePerHour || turf.pricePerHour || 0);
   const convenienceFee = Math.round(price * booking.duration * 0.04);
@@ -43,8 +44,13 @@ const TurfDetails = () => {
   const handleConfirm = () => {
     if (!isLoggedIn) return navigate("/login");
     if (!booking.selectedStartTime || !booking.isDurationAvailable(booking.selectedStartTime, booking.duration) || booking.loading) return;
-    // The existing confirmation hook creates the Razorpay order, launches checkout and verifies payment.
-    booking.confirmReservation();
+    if (paymentMethod === "offline") {
+      // Reserve the slot now and pay the turf directly at the venue.
+      booking.confirmOfflineReservation();
+    } else {
+      // Create the Razorpay order, launch checkout and verify payment.
+      booking.confirmReservation();
+    }
   };
 
   return (
@@ -90,8 +96,15 @@ const TurfDetails = () => {
           {booking.selectedStartTime && booking.duration > 0 && <ReservationSummary selectedDate={booking.selectedDate} selectedStartTime={booking.selectedStartTime} duration={booking.duration} pricePerHour={price}/>}
           <button onClick={()=>setAddKit(!addKit)} className={`mt-5 flex w-full items-center justify-between rounded-xl border px-3 py-3 text-sm ${addKit?"border-tk-accent bg-tk-accent/10":"border-tk-border bg-tk-surface"}`}><span className="flex items-center gap-2"><span className={`h-4 w-4 rounded-full border ${addKit?"border-tk-accent bg-tk-accent":"border-tk-border"}`}/>{"Add Stumps, Bat & Match Ball"}</span><span className="font-semibold text-tk-accent">+₹100</span></button>
           <div className="mt-5 space-y-2 border-t border-tk-border pt-4 text-sm"><div className="flex justify-between text-tk-muted"><span>Pitch Fee ({booking.duration} hr{booking.duration>1?"s":""})</span><span>₹{(price*booking.duration).toLocaleString("en-IN")}</span></div><div className="flex justify-between text-tk-muted"><span>Convenience Fee</span><span>₹{convenienceFee}</span></div>{addKit&&<div className="flex justify-between text-tk-muted"><span>Equipment Kit</span><span>₹100</span></div>}<div className="flex justify-between text-base font-bold"><span>Total Payable</span><span className="text-tk-accent">₹{total.toLocaleString("en-IN")}</span></div></div>
-          <button onClick={handleConfirm} disabled={!booking.selectedStartTime||!booking.isDurationAvailable(booking.selectedStartTime,booking.duration)||booking.loading} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-tk-accent py-3 text-sm font-bold text-tk-on-accent transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50">{booking.loading?<><span className="loading loading-spinner loading-sm"/> Processing payment...</>:<><Zap size={16}/> Confirm Booking · ₹{total.toLocaleString("en-IN")}</>}</button>
-          <p className="mt-3 text-center text-xs text-tk-muted">You will proceed directly to secure Razorpay checkout.</p>
+          <div className="mt-5">
+            <p className="mb-2 text-sm font-semibold">Payment method</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <button type="button" onClick={()=>setPaymentMethod("online")} className={`flex items-start gap-3 rounded-xl border p-3 text-left transition ${paymentMethod==="online"?"border-tk-accent bg-tk-accent/10":"border-tk-border bg-tk-surface"}`}><CreditCard size={20} className={paymentMethod==="online"?"text-tk-accent":"text-tk-muted"}/><span><span className="block text-sm font-semibold">Pay Online</span><span className="block text-xs text-tk-muted">Secure Razorpay checkout</span></span></button>
+              <button type="button" onClick={()=>setPaymentMethod("offline")} className={`flex items-start gap-3 rounded-xl border p-3 text-left transition ${paymentMethod==="offline"?"border-tk-accent bg-tk-accent/10":"border-tk-border bg-tk-surface"}`}><Banknote size={20} className={paymentMethod==="offline"?"text-tk-accent":"text-tk-muted"}/><span><span className="block text-sm font-semibold">Pay at Turf (Offline)</span><span className="block text-xs text-tk-muted">Reserve now, pay at the venue</span></span></button>
+            </div>
+          </div>
+          <button onClick={handleConfirm} disabled={!booking.selectedStartTime||!booking.isDurationAvailable(booking.selectedStartTime,booking.duration)||booking.loading} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-tk-accent py-3 text-sm font-bold text-tk-on-accent transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50">{booking.loading?<><span className="loading loading-spinner loading-sm"/> Processing booking...</>:<><Zap size={16}/> {paymentMethod==="offline"?`Reserve Slot · Pay ₹${total.toLocaleString("en-IN")} at Turf`:`Confirm Booking · ₹${total.toLocaleString("en-IN")}`}</>}</button>
+          <p className="mt-3 text-center text-xs text-tk-muted">{paymentMethod==="offline"?"No online payment now — pay the full amount at the turf when you play.":"You will proceed directly to secure Razorpay checkout."}</p>
         </section>
 
         <section className="mt-10"><Reviews turfId={id}/></section>

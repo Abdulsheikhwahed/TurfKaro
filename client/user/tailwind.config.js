@@ -29,8 +29,8 @@ export default {
         },
       },
       fontFamily: {
-        display: ["Alatsi", "sans-serif"],
-        ui: ['"Instrument Sans"', "sans-serif"],
+        display: ["Outfit", "sans-serif"],
+        ui: ['"Outfit"', "sans-serif"],
         mono: ['"Source Code Pro"', "monospace"],
       },
       backgroundImage: {

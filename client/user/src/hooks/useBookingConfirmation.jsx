@@ -11,10 +11,13 @@ const useBookingConfirmation = (
   selectedStartTime,
   duration,
   pricePerHour,
-  setLoading
+  setLoading,
+  payableTotal
 ) => {
   const navigate = useNavigate();
-  const confirmReservation = async () => {
+
+  // Build the ISO date range + the shared booking payload once.
+  const buildBookingData = () => {
     const selectedTurfDate = format(selectedDate, "yyyy-MM-dd");
     const parsedStartTime = parse(selectedStartTime, "hh:mm a", new Date());
 
@@ -27,13 +30,23 @@ const useBookingConfirmation = (
 
     const combinedEndDateTime = addHours(combinedStartDateTime, duration);
 
-    const startTimeISO = formatISO(combinedStartDateTime);
-    const endTimeISO = formatISO(combinedEndDateTime);
+    return {
+      selectedTurfDate,
+      startTimeISO: formatISO(combinedStartDateTime),
+      endTimeISO: formatISO(combinedEndDateTime),
+      paymentAmount: payableTotal ?? pricePerHour * duration,
+    };
+  };
+
+  // Online payment: create a Razorpay order, collect payment, then verify.
+  const confirmReservation = async () => {
+    const { selectedTurfDate, startTimeISO, endTimeISO, paymentAmount } =
+      buildBookingData();
 
     try {
       setLoading(true);
 
-      const order = await createOrder(pricePerHour * duration);
+      const order = await createOrder(paymentAmount);
       setLoading(false);
 
       const razorpayResponse = await handlePayment(order.order, order.user);
@@ -43,7 +56,7 @@ const useBookingConfirmation = (
         duration,
         startTime: startTimeISO,
         endTime: endTimeISO,
-        totalPrice: pricePerHour * duration,
+        totalPrice: paymentAmount,
         selectedTurfDate,
         paymentId: razorpayResponse.razorpay_payment_id,
         orderId: razorpayResponse.razorpay_order_id,
@@ -55,12 +68,44 @@ const useBookingConfirmation = (
         bookingData
       );
       const result = await response.data;
-      toast.success(result.message);
-      navigate("/auth/booking-history");
+      toast.success(result.message || "Payment verified and booking confirmed.");
+      navigate("/auth/booking-history", { replace: true });
     } catch (err) {
-      if (err.response) {
-        toast.error(err.response?.data?.message);
-      }
+      if (err.response) toast.error(err.response?.data?.message || "Payment verification failed.");
+      else if (err.message) toast.error(err.message);
+      else toast.error("Payment was not completed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Offline payment: reserve the slot now, pay the turf directly when you play.
+  const confirmOfflineReservation = async () => {
+    const { selectedTurfDate, startTimeISO, endTimeISO, paymentAmount } =
+      buildBookingData();
+
+    try {
+      setLoading(true);
+      const response = await axiosInstance.post(
+        "/api/user/booking/book-offline",
+        {
+          id,
+          duration,
+          startTime: startTimeISO,
+          endTime: endTimeISO,
+          totalPrice: paymentAmount,
+          selectedTurfDate,
+        }
+      );
+      toast.success(
+        response.data?.message || "Booking confirmed. Please pay at the turf."
+      );
+      navigate("/auth/booking-history", { replace: true });
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message ||
+          "Could not create the booking. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -68,6 +113,7 @@ const useBookingConfirmation = (
 
   return {
     confirmReservation,
+    confirmOfflineReservation,
   };
 };
 

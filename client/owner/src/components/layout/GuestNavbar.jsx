@@ -49,7 +49,7 @@ const GuestNavbar = () => {
 
       <div className="navbar-end">
         <ThemeSwitcher />
-        <Link to="/login" className="btn btn-ghost">
+        <Link to="/login" className="btn btn-primary">
           Login
         </Link>
       </div>

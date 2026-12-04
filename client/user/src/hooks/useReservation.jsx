@@ -5,7 +5,7 @@ import useDurationSelection from "./useDurationSelection";
 import useBookingConfirmation from "./useBookingConfirmation";
 import { useState } from "react";
 
-const useReservation = () => {
+const useReservation = (addKit = false) => {
   const { id } = useParams();
   const [loading, setLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -43,13 +43,16 @@ const useReservation = () => {
     setDuration
   );
 
-  const { confirmReservation } = useBookingConfirmation(
+  const payableTotal = pricePerHour * duration + Math.round(pricePerHour * duration * 0.04) + (addKit ? 100 : 0);
+
+  const { confirmReservation, confirmOfflineReservation } = useBookingConfirmation(
     id,
     selectedDate,
     selectedStartTime,
     duration,
     pricePerHour,
-    setLoading
+    setLoading,
+    payableTotal
   );
 
   return {
@@ -64,6 +67,7 @@ const useReservation = () => {
     isTimeSlotBooked,
     isDurationAvailable,
     confirmReservation,
+    confirmOfflineReservation,
     pricePerHour,
     loading,
   };

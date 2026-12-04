@@ -96,6 +96,8 @@ export default function useAddTurf() {
         if (data[key] && data[key][0]) {
           formData.append(key, data[key][0]);
         }
+      } else if (key === "galleryImages") {
+        Array.from(data[key] || []).forEach((file) => formData.append("images", file));
       } else if (key === "openTime" || key === "closeTime") {
         if (data[key] instanceof Date) {
           formData.append(key, format(data[key], "hh:mm aa"));

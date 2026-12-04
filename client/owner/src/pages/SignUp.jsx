@@ -6,9 +6,9 @@ const SignUp = () => {
   const { register, handleSubmit, errors, onSubmit, loading } = useSignUpForm();
   return (
     <div className="flex items-center justify-center min-h-screen p-4">
-      <div className="card w-full max-w-4xl bg-base-100 shadow-xl border">
+      <div className="card w-full max-w-4xl bg-base-100 shadow-xl border border-green-600/30 shadow-green-900/10">
         <div className="card-body max-md:p-4">
-          <h2 className="card-title justify-center text-2xl mb-6">Sign Up</h2>
+          <h2 className="card-title justify-center text-2xl mb-6 text-green-700 dark:text-lime-400">Sign Up</h2>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="lg:grid grid-cols-2 gap-4">
               <FormField
@@ -61,7 +61,7 @@ const SignUp = () => {
             </div>
           </form>
           <div className="text-center mt-6">
-            <Link to="/login" className="link link-hover">
+            <Link to="/login" className="link link-hover text-green-700 dark:text-lime-400">
               Already have an account? Login
             </Link>
           </div>

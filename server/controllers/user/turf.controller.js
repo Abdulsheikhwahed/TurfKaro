@@ -71,7 +71,7 @@ export const getTimeSlotByTurfId = async (req, res) => {
 
   try {
     // get all time slot when there is no turfid  in Timeslot db
-    const bookedTime = await TimeSlot.find(query);
+    const bookedTime = await TimeSlot.find(query).select("startTime endTime status blockReason");
     const timeSlots = await Turf.findById(turfId).select([
       "openTime",
       "closeTime",

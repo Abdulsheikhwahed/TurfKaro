@@ -9,6 +9,7 @@ import generateEmail, {
   generateHTMLContent,
 } from "../../utils/generateEmail.js";
 import User from "../../models/user.model.js";
+import Owner from "../../models/owner.model.js";
 import { format, parseISO } from "date-fns";
 
 export const createOrder = async (req, res) => {
@@ -84,6 +85,12 @@ export const verifyPayment = async (req, res) => {
         .json({ success: false, message: "Turf not found" });
     }
 
+    // Server-side overlap protection: check the entire requested interval, not just its start.
+    const conflict = await TimeSlot.findOne({ turf: turfId, startTime: { $lt: adjustedEndTime }, endTime: { $gt: adjustedStartTime } });
+    if (conflict) {
+      return res.status(409).json({ success: false, message: "This time has just become unavailable. Please choose another slot." });
+    }
+
     //  generate QR code
     const QRcode = await generateQRCode(
       totalPrice,
@@ -101,6 +108,7 @@ export const verifyPayment = async (req, res) => {
         turf: turfId,
         startTime: adjustedStartTime,
         endTime: adjustedEndTime,
+        status: "booked",
       }),
       Booking.create({
         user: userId,
@@ -133,6 +141,8 @@ export const verifyPayment = async (req, res) => {
     );
 
     await generateEmail(user.email, "Booking Confirmation", htmlContent);
+    const owner = await Owner.findById(turf.owner).select("email name");
+    if (owner?.email) await generateEmail(owner.email, "New TurfKaro booking", `<p>A new booking has been confirmed for ${turf.name}.</p><p>${formattedDate}, ${formattedStartTime} - ${formattedEndTime}</p><p>Customer: ${user.name} (${user.email})</p>`);
     return res.status(200).json({
       success: true,
       message: "Booking successful, Check your email for the receipt",
@@ -146,13 +156,146 @@ export const verifyPayment = async (req, res) => {
   }
 };
 
+// Create a confirmed booking that will be paid at the turf (no online payment).
+export const bookOffline = async (req, res) => {
+  const userId = req.user.user;
+  const {
+    id: turfId,
+    duration,
+    startTime,
+    endTime,
+    selectedTurfDate,
+    totalPrice,
+  } = req.body;
+
+  try {
+    const hours = Number(duration);
+    const amount = Number(totalPrice);
+
+    if (
+      !turfId ||
+      !startTime ||
+      !endTime ||
+      !selectedTurfDate ||
+      !hours ||
+      hours < 1 ||
+      !amount ||
+      amount <= 0
+    ) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Missing or invalid booking details" });
+    }
+
+    const formattedStartTime = format(parseISO(startTime), "hh:mm a");
+    const formattedEndTime = format(parseISO(endTime), "hh:mm a");
+    const formattedDate = format(parseISO(selectedTurfDate), "d MMM yyyy");
+
+    const adjustedStartTime = adjustTime(startTime, selectedTurfDate);
+    const adjustedEndTime = adjustTime(endTime, selectedTurfDate);
+
+    const [user, turf] = await Promise.all([
+      User.findById(userId),
+      Turf.findById(turfId),
+    ]);
+    if (!user) {
+      return res.status(400).json({ message: "User not found" });
+    }
+    if (!turf) {
+      return res.status(404).json({ success: false, message: "Turf not found" });
+    }
+
+    // Same overlap protection as the online flow.
+    const conflict = await TimeSlot.findOne({
+      turf: turfId,
+      startTime: { $lt: adjustedEndTime },
+      endTime: { $gt: adjustedStartTime },
+    });
+    if (conflict) {
+      return res.status(409).json({
+        success: false,
+        message: "This time has just become unavailable. Please choose another slot.",
+      });
+    }
+
+    const QRcode = await generateQRCode(
+      amount,
+      formattedStartTime,
+      formattedEndTime,
+      formattedDate,
+      turf.name,
+      turf.location
+    );
+
+    const timeSlot = await TimeSlot.create({
+      turf: turfId,
+      startTime: adjustedStartTime,
+      endTime: adjustedEndTime,
+      status: "booked",
+    });
+
+    const booking = await Booking.create({
+      user: userId,
+      turf: turfId,
+      timeSlot: timeSlot._id,
+      totalPrice: amount,
+      qrCode: QRcode,
+      status: "confirmed",
+      paymentMethod: "offline",
+      paymentStatus: "pending",
+    });
+
+    timeSlot.booking = booking._id;
+    await Promise.all([
+      timeSlot.save(),
+      User.findByIdAndUpdate(userId, { $push: { bookings: booking._id } }),
+    ]);
+
+    // Send confirmation + owner notification (failures are swallowed internally).
+    const htmlContent = generateHTMLContent(
+      turf.name,
+      turf.location,
+      formattedDate,
+      formattedStartTime,
+      formattedEndTime,
+      amount,
+      QRcode
+    );
+    await generateEmail(
+      user.email,
+      "Booking Confirmed — Pay at Turf",
+      `${htmlContent}<p><strong>Payment mode:</strong> Pay at the turf (offline). Please pay ₹${amount} at the venue.</p>`
+    );
+    const owner = await Owner.findById(turf.owner).select("email name");
+    if (owner?.email) {
+      await generateEmail(
+        owner.email,
+        "New TurfKaro offline booking",
+        `<p>A new pay-at-turf booking was confirmed for ${turf.name}.</p><p>${formattedDate}, ${formattedStartTime} - ${formattedEndTime}</p><p>Customer: ${user.name} (${user.email})</p><p>Amount to collect at the venue: ₹${amount}</p>`
+      );
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: "Booking confirmed. Please pay at the turf when you play.",
+      bookingId: booking._id,
+    });
+  } catch (error) {
+    console.error("Error in bookOffline", error);
+    return res.status(500).json({
+      success: false,
+      message: "An error occurred while creating the offline booking",
+    });
+  }
+};
+
 // get bookings for a user
 export const getBookings = async (req, res) => {
   const userId = req.user.user;
   try {
   const bookings = await Booking.find({ user: userId })
     .sort({ createdAt: -1 })
-    .select("qrCode totalPrice")
+    .select("qrCode totalPrice status createdAt payment paymentMethod paymentStatus")
     .populate("timeSlot", "startTime endTime")
     .populate("turf", "name location");
       console.log(bookings, "bookings");
@@ -161,4 +304,43 @@ export const getBookings = async (req, res) => {
     console.log(error);
     return res.status(500).json({ message: error.message });
   }
+};
+
+
+export const cancelBooking = async (req, res) => {
+  try {
+    const booking = await Booking.findOne({ _id: req.params.id, user: req.user.user }).populate("timeSlot").populate("turf").populate("user");
+    if (!booking) return res.status(404).json({ message: "Booking not found" });
+    if (booking.status !== "confirmed") return res.status(400).json({ message: "This booking is already cancelled" });
+    const cutoffHours = Number(process.env.CANCELLATION_FREE_HOURS ?? 12);
+    const start = booking.timeSlot?.startTime;
+    if (!start || new Date(start).getTime() - Date.now() < cutoffHours * 3600000) return res.status(400).json({ message: `Cancellation is allowed only at least ${cutoffHours} hours before the booking.` });
+    const isOffline = (booking.paymentMethod || "online") === "offline";
+
+    booking.status = "cancelled";
+    booking.cancelledAt = new Date();
+
+    let refundId = null;
+    if (!isOffline) {
+      const refund = await razorpay.payments.refund(booking.payment.paymentId, { amount: Math.round(booking.totalPrice * 100), notes: { bookingId: String(booking._id) } });
+      booking.refundId = refund.id;
+      refundId = refund.id;
+    }
+    await booking.save();
+
+    if (booking.timeSlot) await TimeSlot.deleteOne({ _id: booking.timeSlot._id });
+
+    const userEmail = booking.user?.email;
+    const owner = booking.turf?.owner ? await Owner.findById(booking.turf.owner).select("email") : null;
+
+    if (isOffline) {
+      if (userEmail) await generateEmail(userEmail, "Booking cancellation", `<p>Your pay-at-turf booking at ${booking.turf?.name || "the turf"} was cancelled. No online refund is needed because payment was never collected online.</p>`);
+      if (owner?.email) await generateEmail(owner.email, "Booking cancellation notification", `<p>A pay-at-turf booking for ${booking.turf?.name || "your turf"} was cancelled.</p>`);
+      return res.status(200).json({ success: true, message: "Booking cancelled. No online refund is needed for a pay-at-turf booking.", refundId: null });
+    }
+
+    if (userEmail) await generateEmail(userEmail, "Booking cancellation", `<p>Your booking at ${booking.turf?.name || "the turf"} was cancelled. Refund initiated (${refundId}).</p>`);
+    if (owner?.email) await generateEmail(owner.email, "Booking cancellation notification", `<p>A booking for ${booking.turf?.name || "your turf"} was cancelled and its refund initiated.</p>`);
+    return res.status(200).json({ success: true, message: "Booking cancelled and refund initiated", refundId });
+  } catch (e) { return res.status(500).json({ message: e.error?.description || e.message }); }
 };
