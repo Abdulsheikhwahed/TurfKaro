@@ -86,6 +86,11 @@ const AddTurf = () => {
               <span className="text-error text-xs">{errors.image.message}</span>
             )}
           </div>
+          <div className="form-control mt-3">
+            <label className="label"><span className="label-text">Additional gallery photos (optional)</span></label>
+            <input type="file" accept="image/*" multiple className="file-input file-input-bordered w-full" onChange={(e) => setValue("galleryImages", Array.from(e.target.files || []))} />
+            <p className="text-xs opacity-70 mt-1">Select several images to show in the turf photo gallery.</p>
+          </div>
           <div className="form-control">
             <label className="label">
               <span className="label-text">Open Time</span>

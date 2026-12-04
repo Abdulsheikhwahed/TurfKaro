@@ -1,11 +1,16 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import useTurfData from "../../hooks/useTurfData";
 import useReviews from "../../hooks/useReviews";
+import useReservation from "../../hooks/useReservation";
 import Reviews from "../reviews/Reviews";
 import TurfDetailsSkeleton from "../ui/TurfDetailsSkeleton";
-import { MapPin, Clock, Activity, IndianRupee, ArrowLeft, Share2, Sun, Droplets, Armchair, BriefcaseMedical, Users, Wrench, Zap, ParkingCircle, CalendarDays } from "lucide-react";
+import DateSelection from "../Reservation/DateSelection";
+import TimeSelection from "../Reservation/TimeSelection";
+import DurationSelection from "../Reservation/DurationSelection";
+import ReservationSummary from "../Reservation/ReservationSummary";
+import { MapPin, Clock, Activity, ArrowLeft, Share2, Sun, Droplets, Armchair, BriefcaseMedical, Users, Wrench, Zap, ParkingCircle, CreditCard, Banknote } from "lucide-react";
 
 const TurfDetails = () => {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
@@ -14,23 +19,20 @@ const TurfDetails = () => {
   const { loading, turfs } = useTurfData();
   const { averageRating } = useReviews(id);
   const [selectedPhoto, setSelectedPhoto] = useState(0);
-  const [selectedDate, setSelectedDate] = useState(0);
-  const [selectedSlot, setSelectedSlot] = useState(1);
   const [addKit, setAddKit] = useState(false);
-  const dates = useMemo(() => [0, 1, 2].map((offset) => { const d = new Date(); d.setDate(d.getDate()+offset); return d; }), []);
+  const [paymentMethod, setPaymentMethod] = useState("online");
+  const [selectedSports, setSelectedSports] = useState([]);
+  const booking = useReservation(addKit);
 
   if (loading) return <TurfDetailsSkeleton />;
   const turf = turfs.find((t) => t._id === id);
   if (!turf) return <div className="mx-auto mt-24 max-w-5xl px-4"><div className="alert alert-warning">Turf not found</div></div>;
 
-  const photos = [turf.image || "/banner-1.png", turf.image || "/banner-2.jpeg", turf.image || "/banner-3.jpeg"];
-  const handleReservation = () => navigate(isLoggedIn ? `/auth/reserve/${id}` : "/login");
+  const photos = (turf.images?.length ? turf.images : [turf.image]).filter(Boolean);
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${turf.name}, ${turf.location}`)}`;
-  const dateLabel = (date, index) => index === 0 ? `Today, ${date.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : date.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
-  const slots = ["06:00 PM – 07:00 PM", "07:00 PM – 08:00 PM", "08:00 PM – 09:00 PM", "09:00 PM – 10:00 PM"];
-  const price = Number(turf.pricePerHour || 0);
-  const convenienceFee = Math.round(price * 0.04);
-  const total = price + convenienceFee + (addKit ? 100 : 0);
+  const price = Number(booking.pricePerHour || turf.pricePerHour || 0);
+  const convenienceFee = Math.round(price * booking.duration * 0.04);
+  const total = price * booking.duration + convenienceFee + (addKit ? 100 : 0);
   const sportNames = turf.sportTypes || [];
   const info = [
     { icon: <Activity />, label: "Sports", value: sportNames.join(", ") || "Multiple sports" },
@@ -39,46 +41,73 @@ const TurfDetails = () => {
     { icon: <Zap />, label: "Surface", value: "Synthetic Turf" },
   ];
   const amenities = [{ icon: Sun, label: "LED Floodlights" }, { icon: Droplets, label: "Water" }, { icon: Armchair, label: "Seating" }, { icon: BriefcaseMedical, label: "First Aid" }, { icon: Users, label: "Washrooms" }, { icon: Wrench, label: "Gear Rental" }];
+  const handleConfirm = () => {
+    if (!isLoggedIn) return navigate("/login");
+    if (!booking.selectedStartTime || !booking.isDurationAvailable(booking.selectedStartTime, booking.duration) || booking.loading) return;
+    if (paymentMethod === "offline") {
+      // Reserve the slot now and pay the turf directly at the venue.
+      booking.confirmOfflineReservation();
+    } else {
+      // Create the Razorpay order, launch checkout and verify payment.
+      booking.confirmReservation();
+    }
+  };
 
   return (
     <main className="min-h-screen bg-tk-bg text-tk-text px-4 pb-12 pt-24 sm:px-6 lg:px-8 font-ui">
       <div className="mx-auto max-w-6xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 rounded-full border border-tk-border bg-tk-surface-2 px-4 py-2 text-sm font-semibold hover:border-tk-accent"><ArrowLeft size={16}/> Back to Turfs</button>
-          <div className="flex gap-2"><a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-tk-border bg-tk-surface-2 px-4 py-2 text-sm font-semibold hover:border-tk-accent"><MapPin size={16}/> View on Map</a><button onClick={() => { if (navigator.share) navigator.share({ title: turf.name, url: window.location.href }); else navigator.clipboard?.writeText(window.location.href); }} className="inline-flex items-center gap-2 rounded-full border border-tk-border bg-tk-surface-2 px-4 py-2 text-sm font-semibold hover:border-tk-accent"><Share2 size={16}/> Share</button></div>
+          <button onClick={() => { if (navigator.share) navigator.share({ title: turf.name, url: window.location.href }); else navigator.clipboard?.writeText(window.location.href); }} className="inline-flex items-center gap-2 rounded-full border border-tk-border bg-tk-surface-2 px-4 py-2 text-sm font-semibold hover:border-tk-accent"><Share2 size={16}/> Share</button>
         </div>
-        <div className="grid items-start gap-6 lg:grid-cols-[1.55fr_1fr]">
-          <section className="min-w-0">
-            <div className="relative overflow-hidden rounded-3xl border border-tk-border bg-tk-surface-2">
-              <div className="h-[300px] sm:h-[420px]"><img src={photos[selectedPhoto]} alt={`${turf.name} turf view`} className="h-full w-full object-cover" onError={(e)=>{e.currentTarget.src="/banner-1.png";}}/></div>
-              <div className="absolute left-3 top-3 rounded-full bg-black/80 px-3 py-1 text-xs font-semibold text-white">★ {averageRating ? averageRating.toFixed(1) : "New"}{averageRating ? " rating" : ""}</div>
-              <div className="absolute bottom-3 right-3 rounded-full bg-black/80 px-3 py-1 text-xs font-semibold text-white">TurfKaro</div>
+        <section>
+          <div className="relative overflow-hidden rounded-3xl border border-tk-border bg-tk-surface-2">
+            <div className="h-[300px] sm:h-[420px]"><img src={photos[selectedPhoto]} alt={`${turf.name} turf view`} className="h-full w-full object-cover" onError={(e)=>{e.currentTarget.src="/banner-1.png";}}/></div>
+            <div className="absolute left-3 top-3 rounded-full bg-black/80 px-3 py-1 text-xs font-semibold text-white">★ {averageRating ? averageRating.toFixed(1) : "New"}{averageRating ? " rating" : ""}</div>
+            <div className="absolute bottom-3 right-3 rounded-full bg-black/80 px-3 py-1 text-xs font-semibold text-white">TurfKaro</div>
+          </div>
+          <div className="mt-2 grid grid-cols-3 gap-2">{photos.map((photo, index) => <button key={index} onClick={()=>setSelectedPhoto(index)} className={`h-20 overflow-hidden rounded-xl border-2 ${selectedPhoto===index ? "border-tk-accent" : "border-tk-border"}`}><img src={photo} alt={`${turf.name} view ${index+1}`} className="h-full w-full object-cover" onError={(e)=>{e.currentTarget.src="/banner-1.png";}}/></button>)}</div>
+          <div className="mt-6 flex flex-wrap gap-2">{sportNames.map((sport,i)=><span key={`${sport}-${i}`} className="rounded-full bg-tk-accent/15 px-3 py-1 text-xs font-semibold text-tk-accent">{sport}</span>)}</div>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{turf.name}</h1>
+          <p className="mt-3 flex items-start gap-2 text-sm text-tk-muted"><MapPin className="mt-0.5 shrink-0 text-tk-accent" size={17}/>{turf.location}</p>
+
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+              `${turf.name}, ${turf.location}`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 px-5 py-3 mt-4 rounded-xl bg-[#B5F333] text-[#003B2E] font-semibold text-base shadow-lg shadow-[#B5F333]/30 hover:scale-105 hover:shadow-xl hover:shadow-[#B5F333]/50 transition-all duration-300"          >
+            <MapPin size={24} strokeWidth={2.5} />
+            <span>View on Map</span>
+          </a>
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-tk-muted">{turf.description}</p>
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{info.map((item,i)=><div key={i} className="rounded-2xl border border-tk-border bg-tk-surface-2 p-4"><p className="text-xs text-tk-muted">{item.label}</p><div className="mt-2 flex items-center gap-2 text-sm font-semibold">{React.cloneElement(item.icon,{size:16,className:"text-tk-accent shrink-0"})}<span>{item.value}</span></div></div>)}</div>
+          <h2 className="mt-8 text-xl font-bold">Arena Amenities</h2>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">{amenities.map(({icon:Icon,label})=><div key={label} className="flex items-center gap-3 rounded-xl border border-tk-border bg-tk-surface-2 px-4 py-3 text-sm"><Icon size={17} className="text-tk-accent"/>{label}</div>)}</div>
+        </section>
+
+        <section id="confirm-booking" className="mt-10 rounded-3xl border border-tk-border bg-tk-surface-2 p-5 sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-2xl font-bold">Confirm Booking</h2><p className="mt-1 text-sm text-tk-muted">Choose a date, start time and duration for your booking.</p></div><div><p className="text-xs text-tk-muted">Hourly rate</p><p className="text-2xl font-bold text-tk-accent">₹{price.toLocaleString("en-IN")}<span className="text-sm font-normal text-tk-muted">/hr</span></p></div></div>
+          {sportNames.length > 0 && <div className="mt-5"><p className="mb-2 text-sm font-semibold">Select Sport &amp; Pitch</p><div className="flex flex-wrap gap-2">{sportNames.map((sport) => { const checked = selectedSports.includes(sport); return <button type="button" key={sport} onClick={() => setSelectedSports((prev) => checked ? prev.filter((s) => s !== sport) : [...prev, sport])} className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${checked ? "border-tk-accent bg-tk-accent/15 text-tk-accent" : "border-tk-border bg-tk-surface"}`}><span className={`flex h-4 w-4 items-center justify-center rounded border text-xs ${checked ? "border-tk-accent bg-tk-accent text-tk-on-accent" : "border-tk-border"}`}>{checked ? "✓" : ""}</span>{sport}</button>; })}</div></div>}
+          <div className="mt-6"><DateSelection selectedDate={booking.selectedDate} handleDateChange={booking.handleDateChange}/></div>
+          <div className="mt-6"><TimeSelection availableTimes={booking.availableTimes} selectedStartTime={booking.selectedStartTime} handleTimeSelection={booking.handleTimeSelection} isTimeSlotBooked={booking.isTimeSlotBooked} timeSlots={booking.timeSlots} duration={booking.duration}/></div>
+          {booking.selectedStartTime && <DurationSelection selectedStartTime={booking.selectedStartTime} duration={booking.duration} handleDurationChange={booking.handleDurationChange} isDurationAvailable={booking.isDurationAvailable}/>}
+          {booking.selectedStartTime && booking.duration > 0 && <ReservationSummary selectedDate={booking.selectedDate} selectedStartTime={booking.selectedStartTime} duration={booking.duration} pricePerHour={price}/>}
+          <button onClick={()=>setAddKit(!addKit)} className={`mt-5 flex w-full items-center justify-between rounded-xl border px-3 py-3 text-sm ${addKit?"border-tk-accent bg-tk-accent/10":"border-tk-border bg-tk-surface"}`}><span className="flex items-center gap-2"><span className={`h-4 w-4 rounded-full border ${addKit?"border-tk-accent bg-tk-accent":"border-tk-border"}`}/>{"Add Stumps, Bat & Match Ball"}</span><span className="font-semibold text-tk-accent">+₹100</span></button>
+          <div className="mt-5 space-y-2 border-t border-tk-border pt-4 text-sm"><div className="flex justify-between text-tk-muted"><span>Pitch Fee ({booking.duration} hr{booking.duration>1?"s":""})</span><span>₹{(price*booking.duration).toLocaleString("en-IN")}</span></div><div className="flex justify-between text-tk-muted"><span>Convenience Fee</span><span>₹{convenienceFee}</span></div>{addKit&&<div className="flex justify-between text-tk-muted"><span>Equipment Kit</span><span>₹100</span></div>}<div className="flex justify-between text-base font-bold"><span>Total Payable</span><span className="text-tk-accent">₹{total.toLocaleString("en-IN")}</span></div></div>
+          <div className="mt-5">
+            <p className="mb-2 text-sm font-semibold">Payment method</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <button type="button" onClick={()=>setPaymentMethod("online")} className={`flex items-start gap-3 rounded-xl border p-3 text-left transition ${paymentMethod==="online"?"border-tk-accent bg-tk-accent/10":"border-tk-border bg-tk-surface"}`}><CreditCard size={20} className={paymentMethod==="online"?"text-tk-accent":"text-tk-muted"}/><span><span className="block text-sm font-semibold">Pay Online</span><span className="block text-xs text-tk-muted">Secure Razorpay checkout</span></span></button>
+              <button type="button" onClick={()=>setPaymentMethod("offline")} className={`flex items-start gap-3 rounded-xl border p-3 text-left transition ${paymentMethod==="offline"?"border-tk-accent bg-tk-accent/10":"border-tk-border bg-tk-surface"}`}><Banknote size={20} className={paymentMethod==="offline"?"text-tk-accent":"text-tk-muted"}/><span><span className="block text-sm font-semibold">Pay at Turf (Offline)</span><span className="block text-xs text-tk-muted">Reserve now, pay at the venue</span></span></button>
             </div>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              {photos.map((photo, index) => <button key={index} onClick={()=>setSelectedPhoto(index)} className={`h-20 overflow-hidden rounded-xl border-2 ${selectedPhoto===index ? "border-tk-accent" : "border-tk-border"}`}><img src={photo} alt={`${turf.name} view ${index+1}`} className="h-full w-full object-cover" onError={(e)=>{e.currentTarget.src="/banner-1.png";}}/></button>)}
-            </div>
-            <div className="mt-6 flex flex-wrap gap-2">{sportNames.map((sport,i)=><span key={`${sport}-${i}`} className="rounded-full bg-tk-accent/15 px-3 py-1 text-xs font-semibold text-tk-accent">{sport}</span>)}</div>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{turf.name}</h1>
-            <p className="mt-3 flex items-start gap-2 text-sm text-tk-muted"><MapPin className="mt-0.5 shrink-0 text-tk-accent" size={17}/>{turf.location}</p>
-            <p className="mt-4 max-w-3xl text-sm leading-relaxed text-tk-muted">{turf.description}</p>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{info.map((item,i)=><div key={i} className="rounded-2xl border border-tk-border bg-tk-surface-2 p-4"><p className="text-xs text-tk-muted">{item.label}</p><div className="mt-2 flex items-center gap-2 text-sm font-semibold">{React.cloneElement(item.icon,{size:16,className:"text-tk-accent shrink-0"})}<span>{item.value}</span></div></div>)}</div>
-            <h2 className="mt-8 text-xl font-bold">Arena Amenities</h2>
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">{amenities.map(({icon:Icon,label})=><div key={label} className="flex items-center gap-3 rounded-xl border border-tk-border bg-tk-surface-2 px-4 py-3 text-sm"><Icon size={17} className="text-tk-accent"/>{label}</div>)}</div>
-            <div className="mt-8"><Reviews turfId={id}/></div>
-          </section>
-          <aside className="rounded-3xl border border-tk-border bg-tk-surface-2 p-5 sm:p-6 lg:sticky lg:top-24">
-            <div className="flex items-start justify-between gap-3"><div><p className="text-xs text-tk-muted">Base Hourly Rate</p><p className="mt-1 text-3xl font-bold text-tk-accent">₹{price}<span className="text-sm font-normal text-tk-muted">/hr</span></p></div><span className="rounded-full bg-tk-accent/15 px-3 py-1 text-xs font-semibold text-tk-accent">Instant Confirm</span></div>
-            <div className="my-5 border-t border-tk-border"/>
-            <label className="mb-2 block text-sm font-semibold">Select Sport &amp; Pitch</label><select className="w-full rounded-xl border border-tk-border bg-tk-surface px-3 py-2 text-sm" defaultValue={sportNames[0] || ""}>{sportNames.map((s,i)=><option key={i}>{s}</option>)}</select>
-            <div className="mt-5"><div className="mb-2 flex items-center gap-2 text-sm font-semibold"><CalendarDays size={16}/> Select Date</div><div className="grid grid-cols-3 gap-1.5">{dates.map((date,i)=><button key={i} onClick={()=>setSelectedDate(i)} className={`rounded-xl border px-2 py-2 text-center text-xs ${selectedDate===i?"border-tk-accent bg-tk-accent/15 text-tk-accent font-semibold":"border-tk-border bg-tk-surface"}`}>{dateLabel(date,i)}</button>)}</div></div>
-            <div className="mt-5"><div className="mb-2 flex items-center justify-between text-sm font-semibold"><span>Select Time Slot</span><span className="text-xs text-tk-accent">slots available</span></div><div className="grid grid-cols-2 gap-1.5">{slots.map((slot,i)=><button key={slot} onClick={()=>setSelectedSlot(i)} className={`rounded-xl border px-2 py-2.5 text-xs ${selectedSlot===i?"border-tk-accent bg-tk-accent/15 text-tk-accent font-semibold":"border-tk-border bg-tk-surface"}`}>{slot}</button>)}</div></div>
-            <div className="mt-5 grid grid-cols-2 gap-3"><label className="text-xs text-tk-muted">Captain Name<input className="mt-1 w-full rounded-xl border border-tk-border bg-tk-surface px-3 py-2 text-sm text-tk-text" placeholder="Your name"/></label><label className="text-xs text-tk-muted">Phone Number<input className="mt-1 w-full rounded-xl border border-tk-border bg-tk-surface px-3 py-2 text-sm text-tk-text" placeholder="Phone number" inputMode="tel"/></label></div>
-            <button onClick={()=>setAddKit(!addKit)} className={`mt-5 flex w-full items-center justify-between rounded-xl border px-3 py-3 text-sm ${addKit?"border-tk-accent bg-tk-accent/10":"border-tk-border bg-tk-surface"}`}><span className="flex items-center gap-2"><span className={`h-4 w-4 rounded-full border ${addKit?"border-tk-accent bg-tk-accent":"border-tk-border"}`}/>{"Add Stumps, Bat & Match Ball"}</span><span className="font-semibold text-tk-accent">+₹100</span></button>
-            <div className="mt-5 space-y-2 border-t border-tk-border pt-4 text-sm"><div className="flex justify-between text-tk-muted"><span>Pitch Fee (1 hr)</span><span>₹{price.toLocaleString("en-IN")}</span></div><div className="flex justify-between text-tk-muted"><span>Convenience Fee</span><span>₹{convenienceFee}</span></div>{addKit&&<div className="flex justify-between text-tk-muted"><span>Equipment Kit</span><span>₹100</span></div>}<div className="flex justify-between text-base font-bold"><span>Total Payable</span><span className="text-tk-accent">₹{total.toLocaleString("en-IN")}</span></div></div>
-            <button onClick={handleReservation} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-tk-accent py-3 text-sm font-bold text-tk-on-accent transition hover:brightness-95"><Zap size={16}/> Confirm Booking · ₹{total.toLocaleString("en-IN")}</button>
-            <p className="mt-3 text-center text-xs text-tk-muted">Your selected slot and booking details will be confirmed in the reservation flow.</p>
-          </aside>
-        </div>
+          </div>
+          <button onClick={handleConfirm} disabled={!booking.selectedStartTime||!booking.isDurationAvailable(booking.selectedStartTime,booking.duration)||booking.loading} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-tk-accent py-3 text-sm font-bold text-tk-on-accent transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50">{booking.loading?<><span className="loading loading-spinner loading-sm"/> Processing booking...</>:<><Zap size={16}/> {paymentMethod==="offline"?`Reserve Slot · Pay ₹${total.toLocaleString("en-IN")} at Turf`:`Confirm Booking · ₹${total.toLocaleString("en-IN")}`}</>}</button>
+          <p className="mt-3 text-center text-xs text-tk-muted">{paymentMethod==="offline"?"No online payment now — pay the full amount at the turf when you play.":"You will proceed directly to secure Razorpay checkout."}</p>
+        </section>
+
+        <section className="mt-10"><Reviews turfId={id}/></section>
       </div>
     </main>
   );

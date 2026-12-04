@@ -1,0 +1,2 @@
+import {Router} from "express";import verifyUserToken from "../../middleware/jwt/user.middleware.js";import {listMatchPosts,createMatchPost,joinMatchPost,requestRecurring,validateCoupon,listMemberships} from "../../controllers/user/community.controller.js";
+const r=Router();r.get("/matches",listMatchPosts);r.post("/matches",verifyUserToken,createMatchPost);r.post("/matches/:id/join",verifyUserToken,joinMatchPost);r.post("/recurring",verifyUserToken,requestRecurring);r.post("/coupons/validate",validateCoupon);r.get("/memberships",listMemberships);export default r;

@@ -32,10 +32,10 @@ const TimeSelection = ({
             key={time}
             className={`btn btn-sm ${
               isTimeSlotSelected(time)
-                ? "bg-blue-500 hover:bg-blue-600 text-white"
+                ? "bg-tk-accent hover:brightness-95 text-tk-on-accent border-tk-accent"
                 : isTimeSlotDisabled(time)
                 ? "btn-disabled"
-                : "btn-ghost"
+                : "btn-outline border-tk-accent text-tk-accent hover:bg-tk-accent hover:text-tk-on-accent"
             }`}
             onClick={() => handleTimeSelection(time)}
             disabled={isTimeSlotDisabled(time)}

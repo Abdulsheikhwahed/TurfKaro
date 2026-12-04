@@ -38,25 +38,21 @@ const useLoginForm = () => {
   const onSubmit = async (data) => {
    setLoading(true);
     try {
-      const response = await axiosInstance.post("api/owner/auth/login", data);
+      const response = await axiosInstance.post("/api/owner/auth/login", data, { timeout: 15000 });
       const result = await response.data;
-      dispatch(login({token:result.token,role:result.role}));
-      if(result.role === "owner") {
-        navigate("/owner");
-      }else if(result.role === "admin") {
-        navigate("/admin");
-      }
-       axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${result.token}`;
-      toast.success(result.message);      
+      if (!result?.token || !result?.role) throw new Error("Login response was incomplete. Please try again.");
+      axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${result.token}`;
+      dispatch(login({ token: result.token, role: result.role }));
+      if (result.role === "owner") navigate("/owner", { replace: true });
+      else if (result.role === "admin") navigate("/admin", { replace: true });
+      else throw new Error("This account does not have an owner or admin role.");
+      toast.success(result.message || "Login successful");
     } catch (error) {
-      console.error(error, "error");
-      if(error.response) {
-        toast.error(error.response?.data?.message);
-      } else if(error.request) {
-        toast.error("No response from server. Please try again later.");
-      } else {
-        toast.error(error.message);
-      }
+      console.error(error, "owner login error");
+      if (error.response) toast.error(error.response?.data?.message || error.response?.data?.errors?.[0]?.msg || "Login failed.");
+      else if (error.code === "ECONNABORTED") toast.error("Login timed out. Check that the server is running and try again.");
+      else if (error.request) toast.error("No response from server. Check that the server is running.");
+      else toast.error(error.message || "Login failed. Please try again.");
     }finally{
       setLoading(false);
     }

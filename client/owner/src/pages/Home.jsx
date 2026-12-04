@@ -66,7 +66,7 @@ const Home = () => {
               onClick={() => setCurrent(i)}
               aria-label={`Show banner ${i + 1}`}
               className={`h-2.5 rounded-full transition-all ${
-                i === current ? "w-8 bg-white" : "w-2.5 bg-white/50"
+                i === current ? "w-8 bg-lime-400" : "w-2.5 bg-green-700/70"
               }`}
             />
           ))}

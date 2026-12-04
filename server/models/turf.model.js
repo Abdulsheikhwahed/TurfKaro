@@ -6,6 +6,7 @@ const turfSchema = new mongoose.Schema(
     description: { type: String, required: true },
     location: { type: String, required: true },
     image: { type: String, required: true },
+    images: [{ type: String }],
     sportTypes: [{ type: String, required: true }],
     pricePerHour: { type: Number, required: true },
     openTime: { type: String, required: true },

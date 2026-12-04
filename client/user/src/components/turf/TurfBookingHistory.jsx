@@ -5,7 +5,7 @@ import TurfBookingHistorySkeleton from "../../components/ui/TurfBookingHistorySk
 import WriteReview from "../../components/reviews/WriteReview";
 
 const TurfBookingHistory = () => {
-  const { loading, bookings } = useBookingHistory();
+  const { loading, bookings, cancelBooking } = useBookingHistory();
   const {
     isReviewModalOpen,
     rating,
@@ -34,7 +34,16 @@ const TurfBookingHistory = () => {
             className="card bg-base-100 shadow-xl animate-bounce-fade-in"
           >
             <div className="card-body ">
-              <h2 className="card-title text-2xl mb-4">{booking.turf.name}</h2>
+              <div className="mb-4 flex flex-wrap items-center gap-2">
+                <h2 className="card-title text-2xl">{booking.turf.name}</h2>
+                {(booking.paymentMethod || "online") === "offline" ? (
+                  <span className="badge badge-warning badge-sm">
+                    {booking.paymentStatus === "pending" ? "Pay at turf" : "Paid at turf"}
+                  </span>
+                ) : (
+                  <span className="badge badge-success badge-sm">Paid online</span>
+                )}
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <p className="flex items-center">
@@ -62,8 +71,10 @@ const TurfBookingHistory = () => {
                   <p className="text-sm text-gray-500">Scan for details</p>
                 </div>
               </div>
+              {booking.status === "confirmed" && <button className="btn btn-outline btn-error mt-4" onClick={() => { const offline = (booking.paymentMethod || "online") === "offline"; if (window.confirm(offline ? "Cancel this pay-at-turf booking? No online refund is needed." : "Cancel this booking? If eligible, a full refund will be initiated.")) cancelBooking(booking._id); }}>{(booking.paymentMethod || "online") === "offline" ? "Cancel Booking" : "Cancel Booking (refund)"}</button>}
+              {booking.status === "cancelled" && <p className="mt-3 text-sm text-error font-semibold">{(booking.paymentMethod || "online") === "offline" ? "Cancelled" : "Cancelled — refund initiated"}</p>}
               <button
-                className="btn btn-primary mt-4"
+                className="btn mt-4 border-none bg-tk-accent text-tk-on-accent hover:brightness-95"
                 onClick={() => openReviewModal(booking.turf._id)}
               >
                 Write a Review

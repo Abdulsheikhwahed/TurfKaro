@@ -6,7 +6,8 @@ import Review from "../../models/review.model.js"
 import Booking from "../../models/booking.model.js";
 
 export const turfRegister = async (req, res) => {
-  const image = req.file.path;
+  const files = [...(req.files?.images || []), ...(req.files?.image || []), ...(Array.isArray(req.files) ? req.files : []), ...(req.file ? [req.file] : [])];
+  const image = files[0]?.path;
   const owner = req.owner.id;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -14,14 +15,10 @@ export const turfRegister = async (req, res) => {
   }
   try {
     // upload the turf image to cloudinary
-    const turfImage = await cloudinary.uploader.upload(image, {
-      folder: "TurfKaro/turfs",
-    });
-    const turf = new Turf({
-      image: turfImage.secure_url,
-      owner,
-      ...req.body,
-    });
+    const uploaded = await Promise.all((files || []).map((file) => cloudinary.uploader.upload(file.path, { folder: "TurfKaro/turfs" })));
+    const turfImage = uploaded[0] || (image ? await cloudinary.uploader.upload(image, { folder: "TurfKaro/turfs" }) : null);
+    if (!turfImage) return res.status(400).json({success:false,message:"At least one turf photo is required"});
+    const turf = new Turf({ image: turfImage.secure_url, images: uploaded.map((u) => u.secure_url), owner, ...req.body });
     await turf.save();
     return res
       .status(201)
@@ -143,4 +140,8 @@ export const deleteTurfById = async (req, res) => {
     console.error(chalk.red(err.message));
     return res.status(500).json({ success: false, message: err.message });
   }
+};
+
+export const uploadTurfGallery = async (req,res) => {
+ try { const turf=await Turf.findOne({_id:req.params.id,owner:req.owner.id}); if(!turf)return res.status(404).json({message:"Turf not found"}); const uploads=await Promise.all((req.files||[]).map(f=>cloudinary.uploader.upload(f.path,{folder:"TurfKaro/turfs"}))); const urls=uploads.map(u=>u.secure_url); turf.images=[...(turf.images||[]),...urls]; if(!turf.image&&urls.length)turf.image=urls[0]; await turf.save(); return res.status(200).json({success:true,images:turf.images}); }catch(e){return res.status(500).json({message:e.message});}
 };

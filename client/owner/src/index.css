@@ -7,3 +7,32 @@
 body {
   font-family: "Poppins", sans-serif;
 }
+
+/* TurfKaro green accent palette for the owner application */
+.btn-primary {
+  background-color: #15803d !important;
+  border-color: #15803d !important;
+  color: #ffffff !important;
+}
+.btn-primary:hover, .btn-primary:focus-visible {
+  background-color: #166534 !important;
+  border-color: #166534 !important;
+}
+.btn-primary:disabled { opacity: 0.6; }
+[data-theme="dark"] .btn-primary {
+  background-color: #84cc16 !important;
+  border-color: #84cc16 !important;
+  color: #142600 !important;
+}
+[data-theme="dark"] .btn-primary:hover, [data-theme="dark"] .btn-primary:focus-visible {
+  background-color: #a3e635 !important;
+  border-color: #a3e635 !important;
+}
+.input.input-bordered:focus, .textarea.textarea-bordered:focus, .select.select-bordered:focus {
+  border-color: #15803d !important;
+  outline-color: #15803d !important;
+}
+[data-theme="dark"] .input.input-bordered:focus, [data-theme="dark"] .textarea.textarea-bordered:focus, [data-theme="dark"] .select.select-bordered:focus {
+  border-color: #a3e635 !important;
+  outline-color: #a3e635 !important;
+}

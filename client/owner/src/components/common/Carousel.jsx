@@ -37,14 +37,14 @@ const Carousel = ({ slides = [], interval = 4000 }) => {
         <>
           <button
             onClick={() => go(current - 1)}
-            className="btn btn-circle btn-sm absolute left-3 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100"
+            className="btn btn-circle btn-sm absolute left-3 top-1/2 -translate-y-1/2 border-green-700 bg-green-700 text-white opacity-80 hover:bg-green-800 hover:opacity-100"
             aria-label="Previous slide"
           >
             ❮
           </button>
           <button
             onClick={() => go(current + 1)}
-            className="btn btn-circle btn-sm absolute right-3 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100"
+            className="btn btn-circle btn-sm absolute right-3 top-1/2 -translate-y-1/2 border-green-700 bg-green-700 text-white opacity-80 hover:bg-green-800 hover:opacity-100"
             aria-label="Next slide"
           >
             ❯
@@ -56,7 +56,7 @@ const Carousel = ({ slides = [], interval = 4000 }) => {
                 onClick={() => go(i)}
                 aria-label={`Go to slide ${i + 1}`}
                 className={`h-2.5 rounded-full transition-all ${
-                  i === current ? "w-6 bg-white" : "w-2.5 bg-white/50"
+                  i === current ? "w-6 bg-lime-400" : "w-2.5 bg-green-700/70"
                 }`}
               />
             ))}
