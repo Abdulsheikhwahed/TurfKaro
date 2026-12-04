@@ -27,7 +27,7 @@ const Login = () => {
               error={errors.password}
             />
             <div className="form-control mt-6">
-              <Button type="submit" className="btn-primary" loading={loading}>
+              <Button type="submit" className="border-none bg-tk-accent text-tk-on-accent hover:brightness-95" loading={loading}>
                 Sign Up
               </Button>
             </div>
