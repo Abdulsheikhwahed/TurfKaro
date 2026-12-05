@@ -9,6 +9,12 @@ body {
   font-family: "Outfit", sans-serif;
 }
 
+/* Glass sheen strength. Kept separate so the navbar fill can go fully
+   transparent without leaving a white gradient behind. */
+:root {
+  --tk-glass-sheen: transparent;
+}
+
 /* TurfKaro colors. Light and dark keep their original hand-tuned palette. */
 :root:not([data-theme]),
 [data-theme="light"] {
@@ -20,7 +26,7 @@ body {
   --tk-border: #cbd5e1;
   --tk-accent: #15803d;
   --tk-on-accent: #ffffff;
-  --tk-glass: rgba(255, 255, 255, 0.55);
+  --tk-glass: rgba(255, 255, 255, 0);
   --tk-glow: rgba(21, 128, 61, 0.55);
 
   /* Logo colours (inline SVG) */
@@ -40,7 +46,7 @@ body {
   --tk-border: #2c3748;
   --tk-accent: #a3e635;
   --tk-on-accent: #142600;
-  --tk-glass: rgba(18, 24, 33, 0.55);
+  --tk-glass: rgba(18, 24, 33, 0);
   --tk-glow: rgba(163, 230, 53, 0.3);
 
   /* Logo colours (inline SVG) */
@@ -62,7 +68,7 @@ body {
   --tk-border: oklch(var(--bc) / 0.18);
   --tk-accent: oklch(var(--p));
   --tk-on-accent: oklch(var(--pc));
-  --tk-glass: oklch(var(--b1) / 0.55);
+  --tk-glass: oklch(var(--b1) / 0);
   --tk-glow: oklch(var(--p) / 0.45);
 
   /* Logo follows the selected theme's palette */
@@ -90,8 +96,8 @@ body {
   /* Top sheen baked into the background so it never covers the nav content. */
   background-image: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.28),
-    rgba(255, 255, 255, 0) 46%
+    var(--tk-glass-sheen),
+    transparent 46%
   );
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   backdrop-filter: blur(22px) saturate(180%);
