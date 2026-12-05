@@ -1,8 +1,9 @@
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import { MapPin, Star, Clock, ArrowRight } from "lucide-react";
+import { MapPin, Star, Clock, ArrowRight, Navigation } from "lucide-react";
+import { formatDistance } from "../../utils/geo";
 
-const TurfCard = ({ turf }) => {
+const TurfCard = ({ turf, distanceKm }) => {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
 
   // Opens Google Maps with a search for this turf (no API key needed)
@@ -41,6 +42,13 @@ const TurfCard = ({ turf }) => {
           <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
           <span className="line-clamp-2">{turf.location}</span>
         </p>
+
+        {distanceKm != null && (
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-tk-accent">
+            <Navigation className="h-3.5 w-3.5" />
+            {formatDistance(distanceKm)} away
+          </p>
+        )}
 
         <div className="flex flex-wrap gap-2">
           {turf.sportTypes.map((sport, index) => (

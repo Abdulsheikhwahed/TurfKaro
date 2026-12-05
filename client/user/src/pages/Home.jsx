@@ -12,10 +12,32 @@ import banner3 from "/banner-3.jpeg";
 
 const slides = [banner1, banner2, banner3];
 
+const TURF_TABS = [
+  { id: "featured", label: "Featured" },
+  { id: "top-rated", label: "Top Rated" },
+  { id: "near-you", label: "Near You" },
+];
+
+const TURF_TAB_COPY = {
+  featured: {
+    title: "Featured Turfs",
+    subtitle: "Handpicked arenas to get you playing.",
+  },
+  "top-rated": {
+    title: "Top Rated Turfs",
+    subtitle: "The grounds players rate the highest.",
+  },
+  "near-you": {
+    title: "Turfs Near You",
+    subtitle: "Closest grounds first, based on your location.",
+  },
+};
+
 const Home = () => {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
   const turfCount = useSelector((state) => state.turf.turfs.length);
   const [current, setCurrent] = useState(0);
+  const [turfTab, setTurfTab] = useState("featured");
 
   // Change the banner every 5 seconds
   useEffect(() => {
@@ -120,9 +142,14 @@ const Home = () => {
         <ScrollBackground />
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6">
           <TurfExplorer
-            title="Featured Turfs"
-            subtitle="Browse arenas, compare hourly rates, and book your slot."
+            title={TURF_TAB_COPY[turfTab].title}
+            subtitle={TURF_TAB_COPY[turfTab].subtitle}
             limit={6}
+            preset={turfTab}
+            tabs={TURF_TABS}
+            activeTab={turfTab}
+            onTabChange={setTurfTab}
+            showSort={false}
             viewAllTo={isLoggedIn ? "/auth/turfs" : "/turfs"}
           />
         </div>
