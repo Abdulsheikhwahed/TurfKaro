@@ -9,16 +9,16 @@ const OwnerRequestsSkeleton = () => {
           <div key={index} className="card bg-base-100 shadow-xl animate-pulse">
             <div className="card-body">
               <div className="flex items-center mb-4">
-                <div className="w-10 h-10 rounded-full bg-gray-300 mr-2"></div>
-                <div className="h-4 bg-gray-300 rounded w-3/4"></div>
+                <div className="w-10 h-10 rounded-full bg-base-300 mr-2"></div>
+                <div className="h-4 bg-base-300 rounded w-3/4"></div>
               </div>
               <div className="space-y-2">
-                <div className="h-4 bg-gray-300 rounded w-5/6"></div>
-                <div className="h-4 bg-gray-300 rounded w-4/6"></div>
+                <div className="h-4 bg-base-300 rounded w-5/6"></div>
+                <div className="h-4 bg-base-300 rounded w-4/6"></div>
               </div>
               <div className="card-actions justify-end mt-4">
-                <div className="h-8 w-20 bg-gray-300 rounded mr-2"></div>
-                <div className="h-8 w-20 bg-gray-300 rounded"></div>
+                <div className="h-8 w-20 bg-base-300 rounded mr-2"></div>
+                <div className="h-8 w-20 bg-base-300 rounded"></div>
               </div>
             </div>
           </div>

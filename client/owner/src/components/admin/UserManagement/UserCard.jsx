@@ -9,17 +9,17 @@ const UserCard = ({ user }) => {
       <div className="card-body">
         <div className="flex items-center mb-4">
           <div className="avatar placeholder mr-4">
-            <div className="bg-neutral-focus text-neutral-content rounded-full w-12 ">
+            <div className="bg-neutral text-neutral-content rounded-full w-12 ">
               <Avatar name={user.name} size={40} round={true} />
             </div>
           </div>
           <h2 className="card-title">{user.name}</h2>
         </div>
-        <p className="flex items-center text-sm text-gray-600">
+        <p className="flex items-center text-sm text-base-content/60">
           <Mail size={16} className="mr-2" />
           {user.email}
         </p>
-        <p className="flex items-center text-sm text-gray-600">
+        <p className="flex items-center text-sm text-base-content/60">
           <Calendar size={16} className="mr-2" />
           {format(new Date(user.createdAt), "MMM dd, yyyy")}
         </p>

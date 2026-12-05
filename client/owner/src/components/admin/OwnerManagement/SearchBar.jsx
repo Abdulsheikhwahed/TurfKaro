@@ -14,7 +14,7 @@ const SearchBar = ({ searchTerm, handleSearch }) => {
           onChange={(e) => handleSearch(e.target.value)}
           value={searchTerm}
         />
-        <Search className="absolute top-3 right-3 h-5 w-5 text-gray-400" />
+        <Search className="absolute top-3 right-3 h-5 w-5 text-base-content/50" />
       </div>
     </div>
   );

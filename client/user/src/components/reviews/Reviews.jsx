@@ -31,7 +31,7 @@ const Reviews = ({ turfId }) => {
                     <div className="font-semibold">
                       {review.user.name || "Anonymous"}
                     </div>
-                    <div className="text-sm text-gray-500">
+                    <div className="text-sm text-tk-muted">
                       {format(new Date(review.createdAt), "MMM d, yyyy")}
                     </div>
                   </div>
@@ -41,13 +41,13 @@ const Reviews = ({ turfId }) => {
                         key={i}
                         type="radio"
                         name={`rating-${review._id}`}
-                        className="mask mask-star-2 bg-orange-400 cursor-auto"
+                        className="mask mask-star-2 bg-tk-accent cursor-auto"
                         readOnly
                         disabled
                       />
                     ))}
                   </div>
-                  <p className="text-sm text-gray-500 break-all">
+                  <p className="text-sm text-tk-muted break-all">
                     {review.comment}
                   </p>
                 </div>
@@ -57,7 +57,7 @@ const Reviews = ({ turfId }) => {
           {displayCount < reviews.length && (
             <div className="text-center mt-6">
               <button
-                className="btn btn-primary btn-outline"
+                className="btn border-tk-accent bg-transparent text-tk-accent hover:bg-tk-accent hover:text-tk-on-accent"
                 onClick={handleLoadMore}
               >
                 Load More

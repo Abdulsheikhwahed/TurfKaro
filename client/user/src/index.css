@@ -22,6 +22,13 @@ body {
   --tk-on-accent: #ffffff;
   --tk-glass: rgba(255, 255, 255, 0.85);
   --tk-glow: rgba(21, 128, 61, 0.55);
+
+  /* Logo colours (inline SVG) */
+  --logo-mark: #0b3d2e;
+  --logo-badge: #b6f23c;
+  --logo-word: #0b3d2e;
+  --logo-accent: #1f8a4c;
+  --logo-shadow: #0b3d2e;
 }
 
 [data-theme="dark"] {
@@ -35,6 +42,13 @@ body {
   --tk-on-accent: #142600;
   --tk-glass: rgba(18, 24, 33, 0.85);
   --tk-glow: rgba(163, 230, 53, 0.3);
+
+  /* Logo colours (inline SVG) */
+  --logo-mark: #b6f23c;
+  --logo-badge: #0b3d2e;
+  --logo-word: #f1f5f9;
+  --logo-accent: #b6f23c;
+  --logo-shadow: #000000;
 }
 
 /* Every other daisyUI theme: derive the TurfKaro tokens from that theme's
@@ -50,6 +64,22 @@ body {
   --tk-on-accent: oklch(var(--pc));
   --tk-glass: oklch(var(--b1) / 0.85);
   --tk-glow: oklch(var(--p) / 0.45);
+
+  /* Logo follows the selected theme's palette */
+  --logo-mark: oklch(var(--p));
+  --logo-badge: oklch(var(--pc));
+  --logo-word: oklch(var(--bc));
+  --logo-accent: color-mix(in oklch, oklch(var(--p)) 60%, oklch(var(--bc)) 40%);
+  --logo-shadow: #000000;
+}
+
+/* Soft accent tints. Tailwind cannot apply an opacity modifier to a raw
+   CSS-variable colour, so these render the translucent brand backgrounds. */
+.bg-tk-accent-10 {
+  background-color: color-mix(in oklab, var(--tk-accent) 10%, transparent);
+}
+.bg-tk-accent-15 {
+  background-color: color-mix(in oklab, var(--tk-accent) 15%, transparent);
 }
 
 /* Leaflet inside Tailwind: keep tiles/markers sized correctly, below app chrome */

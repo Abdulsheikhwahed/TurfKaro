@@ -7,7 +7,7 @@ const DEFAULT_CENTER = [17.3297, 76.8343];
 
 const pinIcon = L.divIcon({
   className: "tk-pin",
-  html: '<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:#B5F333;border:2px solid #003B2E;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.35)"></div>',
+  html: '<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:var(--logo-badge);border:2px solid var(--logo-mark);transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.35)"></div>',
   iconSize: [22, 22],
   iconAnchor: [11, 22],
 });

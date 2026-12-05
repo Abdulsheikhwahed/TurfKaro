@@ -28,7 +28,7 @@ const TurfCard = ({ turf, onEdit, onDelete }) => {
         <div className="flex justify-between items-center">
           <h2 className="card-title text-lg">{turf.name}</h2>
           <div className="flex items-center">
-            <Star size={16} className="text-yellow-400 mr-1" />
+            <Star size={16} className="text-warning mr-1" />
             <span className="text-sm font-semibold">
               {turf.avgRating ? turf.avgRating.toFixed(1) : "N/A"}
             </span>

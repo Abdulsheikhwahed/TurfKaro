@@ -17,7 +17,7 @@ const SearchTurf = ({ onSearch }) => {
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
       />
-      <button type="submit" className="btn btn-primary ml-2">
+      <button type="submit" className="btn ml-2 border-none bg-tk-accent text-tk-on-accent hover:brightness-95">
         Search
       </button>
     </form>

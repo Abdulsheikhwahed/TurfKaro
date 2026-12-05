@@ -24,11 +24,11 @@ const OwnerRequestCard = ({
           <User size={20} className="mr-2" />
           {request.name}
         </h2>
-        <p className="flex items-center text-sm text-gray-600">
+        <p className="flex items-center text-sm text-base-content/60">
           <Mail size={16} className="mr-2" />
           {request.email}
         </p>
-        <p className="flex items-center text-sm text-gray-600">
+        <p className="flex items-center text-sm text-base-content/60">
           <Calendar size={16} className="mr-2" />
           {format(new Date(request.createdAt), "MMM dd, yyyy")}
         </p>

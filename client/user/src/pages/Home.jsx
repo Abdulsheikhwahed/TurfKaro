@@ -78,7 +78,7 @@ const Home = () => {
           <div className="relative max-w-2xl px-8 py-16 md:px-16">
             {turfCount > 0 && (
               <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-xs font-semibold tracking-wide text-white">
-                <span className="h-2 w-2 rounded-full bg-lime" />
+                <span className="h-2 w-2 rounded-full bg-tk-accent" />
                 {turfCount} TURFS READY TO BOOK
               </span>
             )}
@@ -92,7 +92,7 @@ const Home = () => {
             <div className="mt-8 flex flex-wrap gap-3">
               <button
                 onClick={scrollToTurfs}
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-lime px-6 text-sm font-semibold text-[#142600] hover:brightness-95"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-tk-accent px-6 text-sm font-semibold text-tk-on-accent hover:brightness-95"
               >
                 Explore Turfs
                 <ArrowDown className="h-4 w-4" />
@@ -121,7 +121,7 @@ const Home = () => {
                   onClick={() => setCurrent(i)}
                   aria-label={`Show banner ${i + 1}`}
                   className={`h-1.5 rounded-full transition-all ${
-                    i === current ? "w-6 bg-lime" : "w-1.5 bg-white/40"
+                    i === current ? "w-6 bg-tk-accent" : "w-1.5 bg-white/40"
                   }`}
                 />
               ))}

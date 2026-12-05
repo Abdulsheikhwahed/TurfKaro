@@ -19,11 +19,11 @@ export const TurfList = () => {
   if (!turfData || turfData.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-64 bg-base-200 rounded-lg">
-        <PackageOpen size={64} className="text-gray-400 mb-4" />
-        <p className="text-xl font-semibold text-gray-600">
+        <PackageOpen size={64} className="text-base-content/50 mb-4" />
+        <p className="text-xl font-semibold text-base-content/60">
           No turfs available
         </p>
-        <p className="text-gray-500 mt-2">Check back later for new turfs!</p>
+        <p className="text-base-content/60 mt-2">Check back later for new turfs!</p>
       </div>
     );
   }

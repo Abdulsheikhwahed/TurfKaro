@@ -17,7 +17,7 @@ const Turf = ({ turf }) => {
       </figure>
       <div className="card-body p-4 sm:p-6">
         <h2 className="card-title text-lg sm:text-xl mb-2">{turf.name}</h2>
-        <p className="text-sm sm:text-base text-gray-600 mb-4">
+        <p className="text-sm sm:text-base text-base-content/60 mb-4">
           {turf.description}
         </p>
         <div className="grid grid-cols-2 gap-3 text-sm">

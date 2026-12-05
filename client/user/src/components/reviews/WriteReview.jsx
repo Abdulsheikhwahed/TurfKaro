@@ -36,15 +36,15 @@ const WriteReview = ({
                   key={star}
                   className={`w-8 h-8 cursor-pointer ${
                     star <= rating
-                      ? "text-yellow-400 fill-current"
-                      : "text-gray-300"
+                      ? "text-tk-accent fill-current"
+                      : "text-tk-border"
                   }`}
                   onClick={() => onRatingChange(star)}
                 />
               ))}
             </div>
             {ratingError && (
-              <div className="text-red-500 text-sm mt-2">
+              <div className="text-error text-sm mt-2">
                 Please select a rating.
               </div>
             )}
@@ -76,7 +76,7 @@ const WriteReview = ({
             </button>
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn border-none bg-tk-accent text-tk-on-accent hover:brightness-95"
               disabled={isSubmitting}
             >
               {isSubmitting ? "Submitting..." : "Submit Review"}

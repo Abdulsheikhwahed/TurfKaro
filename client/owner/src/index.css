@@ -8,6 +8,41 @@ body {
   font-family: "Poppins", sans-serif;
 }
 
+/* Logo colours (inline SVG) */
+:root:not([data-theme]),
+[data-theme="light"] {
+  --logo-mark: #0b3d2e;
+  --logo-badge: #b6f23c;
+  --logo-word: #0b3d2e;
+  --logo-accent: #1f8a4c;
+  --logo-shadow: #0b3d2e;
+
+  --tk-accent: #15803d;
+  --tk-on-accent: #ffffff;
+}
+
+[data-theme="dark"] {
+  --logo-mark: #b6f23c;
+  --logo-badge: #0b3d2e;
+  --logo-word: #f1f5f9;
+  --logo-accent: #b6f23c;
+  --logo-shadow: #000000;
+
+  --tk-accent: #84cc16;
+  --tk-on-accent: #142600;
+}
+
+[data-theme]:not([data-theme="light"]):not([data-theme="dark"]) {
+  --logo-mark: oklch(var(--p));
+  --logo-badge: oklch(var(--pc));
+  --logo-word: oklch(var(--bc));
+  --logo-accent: color-mix(in oklch, oklch(var(--p)) 60%, oklch(var(--bc)) 40%);
+  --logo-shadow: #000000;
+
+  --tk-accent: oklch(var(--p));
+  --tk-on-accent: oklch(var(--pc));
+}
+
 /* TurfKaro green accent on the default themes. Other daisyUI themes use
    their own primary colour instead. */
 [data-theme="light"] .btn-primary,

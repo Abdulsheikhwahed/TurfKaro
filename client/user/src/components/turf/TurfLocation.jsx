@@ -5,7 +5,7 @@ import { MapPin, Clock, Crosshair, Navigation } from "lucide-react";
 
 const pinIcon = L.divIcon({
   className: "tk-pin",
-  html: '<div style="width:24px;height:24px;border-radius:50% 50% 50% 0;background:#B5F333;border:2px solid #003B2E;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.35)"></div>',
+  html: '<div style="width:24px;height:24px;border-radius:50% 50% 50% 0;background:var(--logo-badge);border:2px solid var(--logo-mark);transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.35)"></div>',
   iconSize: [24, 24],
   iconAnchor: [12, 24],
 });
@@ -95,10 +95,15 @@ const TurfLocation = ({ turf }) => {
     if (userMarkerRef.current) {
       userMarkerRef.current.setLatLng([userPos.lat, userPos.lng]);
     } else {
+      // The "you are here" dot uses the theme's accent so it stays distinct
+      // from the turf pin (which uses the theme's primary colour).
+      const rootStyle = getComputedStyle(document.documentElement);
+      const accent = rootStyle.getPropertyValue("--a").trim();
+      const accentContent = rootStyle.getPropertyValue("--ac").trim();
       userMarkerRef.current = L.circleMarker([userPos.lat, userPos.lng], {
         radius: 8,
-        color: "#1d4ed8",
-        fillColor: "#3b82f6",
+        color: accentContent ? `oklch(${accentContent})` : "#1d4ed8",
+        fillColor: accent ? `oklch(${accent})` : "#3b82f6",
         fillOpacity: 0.9,
         weight: 2,
       }).addTo(map);

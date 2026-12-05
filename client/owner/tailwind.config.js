@@ -8,6 +8,11 @@ export default {
       colors: {
         primary: "#22c55e",
         "primary-focus": "#16a34a",
+        // Theme-aware brand accent (values live in index.css)
+        tk: {
+          accent: "var(--tk-accent)",
+          "on-accent": "var(--tk-on-accent)",
+        },
       },
       backgroundImage: {
         banner: "url('/r.png')",

@@ -35,7 +35,7 @@ const BecomeOwner = () => {
               register={register}
               error={errors.phone}
             />
-            <Button className="btn btn-primary w-full mt-6" loading={loading}>
+            <Button className="w-full mt-6 border-none bg-tk-accent text-tk-on-accent hover:brightness-95" loading={loading}>
               Submit Application
             </Button>
           </form>

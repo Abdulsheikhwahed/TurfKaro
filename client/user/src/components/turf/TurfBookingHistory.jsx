@@ -68,7 +68,7 @@ const TurfBookingHistory = () => {
                     alt="Booking QR Code"
                     className="w-32 h-32 mb-2"
                   />
-                  <p className="text-sm text-gray-500">Scan for details</p>
+                  <p className="text-sm text-tk-muted">Scan for details</p>
                 </div>
               </div>
               {booking.status === "confirmed" && <button className="btn btn-outline btn-error mt-4" onClick={() => { const offline = (booking.paymentMethod || "online") === "offline"; if (window.confirm(offline ? "Cancel this pay-at-turf booking? No online refund is needed." : "Cancel this booking? If eligible, a full refund will be initiated.")) cancelBooking(booking._id); }}>{(booking.paymentMethod || "online") === "offline" ? "Cancel Booking" : "Cancel Booking (refund)"}</button>}

@@ -22,7 +22,7 @@ const OwnerReviews = () => {
                 >
                   <span>{turf.name}</span>
                   <span className="badge badge-sm">
-                    <Star size={12} className="text-yellow-400 mr-1" />
+                    <Star size={12} className="text-warning mr-1" />
                     {turf.avgRating.toFixed(1)}
                   </span>
                 </a>
@@ -47,7 +47,7 @@ const OwnerReviews = () => {
                             {review.userName}
                           </h3>
                           <div className="flex items-center">
-                            <Star size={16} className="text-yellow-400 mr-1" />
+                            <Star size={16} className="text-warning mr-1" />
                             <span>{review.rating}</span>
                           </div>
                         </div>
@@ -58,7 +58,7 @@ const OwnerReviews = () => {
               </div>
             </div>
           ) : (
-            <div className="text-center text-gray-500">
+            <div className="text-center text-base-content/60">
               Select a turf to view its reviews
             </div>
           )}

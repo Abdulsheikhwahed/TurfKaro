@@ -24,8 +24,8 @@ const TurfCard = ({ turf, distanceKm }) => {
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         )}
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 font-mono text-xs font-semibold text-white backdrop-blur-sm">
-          <Star className="h-3.5 w-3.5 fill-lime text-lime" />
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-tk-border bg-tk-surface px-2.5 py-1 font-mono text-xs font-semibold text-tk-text">
+          <Star className="h-3.5 w-3.5 fill-tk-accent text-tk-accent" />
           {hasRating ? turf.avgRating.toFixed(1) : "New"}
         </span>
         <span className="absolute right-3 top-3 rounded-full bg-tk-accent px-3 py-1 font-mono text-sm font-semibold text-tk-on-accent">

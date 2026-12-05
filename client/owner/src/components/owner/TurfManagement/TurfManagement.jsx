@@ -68,7 +68,7 @@ const TurfManagement = () => {
           ))}
         </div>
       ) : (
-        <div className="text-center text-gray-500 mt-8">
+        <div className="text-center text-base-content/60 mt-8">
           No turfs available.
         </div>
       )}

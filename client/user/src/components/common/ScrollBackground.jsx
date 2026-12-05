@@ -94,7 +94,7 @@ const FloatingItem = ({ item, index, still }) => {
         animate={still ? undefined : { y: [0, -14, 0] }}
         transition={{ duration: 5 + (index % 4), repeat: Infinity, ease: "easeInOut" }}
       >
-        <Icon className="h-full w-full text-primary opacity-20" />
+        <Icon className="h-full w-full text-tk-accent opacity-20" />
       </motion.div>
     </motion.div>
   );

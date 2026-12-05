@@ -13,15 +13,15 @@ const OwnerCard = ({ owner }) => {
           <h2 className="card-title">{owner.name}</h2>
         </div>
         <div className="flex items-center mt-2">
-          <Mail className="h-4 w-4 mr-2 text-gray-500" />
+          <Mail className="h-4 w-4 mr-2 text-base-content/60" />
           <p>{owner.email}</p>
         </div>
         <div className="flex items-center mt-2">
-          <Phone className="h-4 w-4 mr-2 text-gray-500" />
+          <Phone className="h-4 w-4 mr-2 text-base-content/60" />
           <p>{owner.phone}</p>
         </div>
         <div className="flex items-center mt-2">
-          <Calendar className="h-4 w-4 mr-2 text-gray-500" />
+          <Calendar className="h-4 w-4 mr-2 text-base-content/60" />
           <p>Created: {format(parseISO(owner.createdAt), "PPP")}</p>
         </div>
         <div className="card-actions justify-end mt-4">

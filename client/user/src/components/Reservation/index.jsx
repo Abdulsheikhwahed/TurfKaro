@@ -59,7 +59,7 @@ if( loading) return <ReservationSkeleton />;
           )}
           <div className="mt-6">
             <button
-              className="btn btn-primary w-full relative"
+              className="btn w-full relative border-none bg-tk-accent text-tk-on-accent hover:brightness-95"
               disabled={
                 !selectedStartTime ||
                 !isDurationAvailable(selectedStartTime, duration) ||
