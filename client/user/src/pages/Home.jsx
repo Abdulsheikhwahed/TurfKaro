@@ -51,7 +51,7 @@ const Home = () => {
     document.getElementById("featured")?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <div className="min-h-screen bg-tk-bg font-ui text-tk-text">
+    <div className="min-h-screen font-ui text-tk-text">
       {/* Hero */}
       <section className="mx-auto max-w-7xl px-4 pt-2 sm:px-6">
         <div className="relative isolate flex min-h-[520px] items-center overflow-hidden rounded-[2rem] border border-tk-border bg-[#070A0E]">

@@ -55,7 +55,7 @@ const TurfDetails = () => {
   };
 
   return (
-    <main className="min-h-screen bg-tk-bg text-tk-text px-4 pb-12 pt-24 sm:px-6 lg:px-8 font-ui">
+    <main className="min-h-screen text-tk-text px-4 pb-12 pt-24 sm:px-6 lg:px-8 font-ui">
       <div className="mx-auto max-w-6xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <button onClick={() => navigate(-1)} className="inline-flex items-center gap-2 rounded-full border border-tk-border bg-tk-surface-2 px-4 py-2 text-sm font-semibold hover:border-tk-accent"><ArrowLeft size={16}/> Back to Turfs</button>

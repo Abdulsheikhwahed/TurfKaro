@@ -18,7 +18,7 @@ const mobileLink = ({ isActive }) =>
 // links: [{ to, label, end }]    action: the button on the right (Login / Logout)
 const NavShell = ({ homePath, links, action }) => (
   <header className="fixed inset-x-0 top-3 z-50 flex justify-center px-3 font-ui">
-    <nav className="flex w-full max-w-4xl items-center justify-between gap-2 rounded-full border border-tk-border bg-[var(--tk-glass)] px-3 py-2 shadow-lg backdrop-blur-md lg:w-auto lg:max-w-none lg:justify-center lg:gap-4">
+    <nav className="tk-glass flex w-full max-w-4xl items-center justify-between gap-2 rounded-full px-3 py-2 lg:w-auto lg:max-w-none lg:justify-center lg:gap-4">
       <Link to={homePath} className="flex items-center pl-1" aria-label="TurfKaro home">
         <Logo className="h-8 w-auto object-contain" />
       </Link>

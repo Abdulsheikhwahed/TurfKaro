@@ -9,7 +9,7 @@ export default function ProtectedLayout() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-tk-bg">
+    <div className="relative z-10 flex flex-col min-h-screen">
       <AuthNavbar />
       <main className="flex-grow pt-24">
         <Outlet />

@@ -7,12 +7,14 @@ import { PersistGate } from 'redux-persist/integration/react'
 import { RouterProvider } from 'react-router-dom'
 import router from "./router"
 import { Toaster } from 'react-hot-toast'
+import DotField from "./components/common/DotField"
 
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
+        <DotField />
         <RouterProvider router={router} />
         <Toaster position="bottom-center" duration={500} />
       </PersistGate>
