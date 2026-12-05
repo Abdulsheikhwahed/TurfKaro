@@ -36,3 +36,16 @@ body {
   border-color: #a3e635 !important;
   outline-color: #a3e635 !important;
 }
+
+/* Leaflet inside Tailwind: keep tiles/markers sized correctly, below app chrome */
+.leaflet-container {
+  z-index: 0;
+  font: inherit;
+}
+.leaflet-container img.leaflet-tile,
+.leaflet-container .leaflet-marker-icon {
+  max-width: none !important;
+}
+.leaflet-container a {
+  color: inherit;
+}

@@ -6,6 +6,7 @@ import { setHours, setMinutes } from "date-fns";
 import { FormField } from "@components/common";
 import useAddTurf from "@hooks/owner/useAddTurf";
 import { Button } from "@components/common";
+import LocationPicker from "./LocationPicker";
 const AddTurf = () => {
   const {
     register,
@@ -13,6 +14,7 @@ const AddTurf = () => {
     errors,
     control,
     setValue,
+    watch,
     onSubmit,
     sportTypes,
     newSportType,
@@ -22,6 +24,9 @@ const AddTurf = () => {
     openTime,
     loading,
   } = useAddTurf();
+
+  const latitude = watch("latitude");
+  const longitude = watch("longitude");
 
   return (
     <div className="container mx-auto p-4">
@@ -59,6 +64,14 @@ const AddTurf = () => {
             type="text"
             register={register}
             error={errors.location}
+          />
+          <LocationPicker
+            lat={latitude}
+            lng={longitude}
+            onChange={({ lat, lng }) => {
+              setValue("latitude", lat, { shouldValidate: false });
+              setValue("longitude", lng, { shouldValidate: false });
+            }}
           />
           <FormField
             label="Price Per Hour"

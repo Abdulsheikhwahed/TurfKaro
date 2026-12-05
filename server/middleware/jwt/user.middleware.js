@@ -25,7 +25,16 @@ const verifyUserToken = async (req, res, next) => {
     req.user = decoded;
     next();
   } catch (err) {
-    // Internal server error
+    // Distinguish auth failures from real server errors so clients can react correctly.
+    if (err.name === "TokenExpiredError") {
+      return res
+        .status(401)
+        .json({ message: "Session expired. Please log in again." });
+    }
+    if (err.name === "JsonWebTokenError" || err.name === "NotBeforeError") {
+      return res.status(403).json({ message: "Forbidden: Invalid token" });
+    }
+    console.error("Error verifying user token", err);
     return res.status(500).json({ message: "Internal server error" });
   }
 };

@@ -5,6 +5,9 @@ const turfSchema = new mongoose.Schema(
     name: { type: String, required: true },
     description: { type: String, required: true },
     location: { type: String, required: true },
+    // Coordinates for the "Find the Turf" map. Optional: older turfs get backfilled.
+    latitude: { type: Number },
+    longitude: { type: Number },
     image: { type: String, required: true },
     images: [{ type: String }],
     sportTypes: [{ type: String, required: true }],

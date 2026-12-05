@@ -10,6 +10,7 @@ import DateSelection from "../Reservation/DateSelection";
 import TimeSelection from "../Reservation/TimeSelection";
 import DurationSelection from "../Reservation/DurationSelection";
 import ReservationSummary from "../Reservation/ReservationSummary";
+import TurfLocation from "./TurfLocation";
 import { MapPin, Clock, Activity, ArrowLeft, Share2, Sun, Droplets, Armchair, BriefcaseMedical, Users, Wrench, Zap, ParkingCircle, CreditCard, Banknote } from "lucide-react";
 
 const TurfDetails = () => {
@@ -72,14 +73,10 @@ const TurfDetails = () => {
           <p className="mt-3 flex items-start gap-2 text-sm text-tk-muted"><MapPin className="mt-0.5 shrink-0 text-tk-accent" size={17}/>{turf.location}</p>
 
           <a
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-              `${turf.name}, ${turf.location}`
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#find-turf"
             className="flex items-center gap-3 px-5 py-3 mt-4 rounded-xl bg-[#B5F333] text-[#003B2E] font-semibold text-base shadow-lg shadow-[#B5F333]/30 hover:scale-105 hover:shadow-xl hover:shadow-[#B5F333]/50 transition-all duration-300"          >
             <MapPin size={24} strokeWidth={2.5} />
-            <span>View on Map</span>
+            <span>Find This Turf</span>
           </a>
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-tk-muted">{turf.description}</p>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{info.map((item,i)=><div key={i} className="rounded-2xl border border-tk-border bg-tk-surface-2 p-4"><p className="text-xs text-tk-muted">{item.label}</p><div className="mt-2 flex items-center gap-2 text-sm font-semibold">{React.cloneElement(item.icon,{size:16,className:"text-tk-accent shrink-0"})}<span>{item.value}</span></div></div>)}</div>
@@ -106,6 +103,8 @@ const TurfDetails = () => {
           <button onClick={handleConfirm} disabled={!booking.selectedStartTime||!booking.isDurationAvailable(booking.selectedStartTime,booking.duration)||booking.loading} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-tk-accent py-3 text-sm font-bold text-tk-on-accent transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50">{booking.loading?<><span className="loading loading-spinner loading-sm"/> Processing booking...</>:<><Zap size={16}/> {paymentMethod==="offline"?`Reserve Slot · Pay ₹${total.toLocaleString("en-IN")} at Turf`:`Confirm Booking · ₹${total.toLocaleString("en-IN")}`}</>}</button>
           <p className="mt-3 text-center text-xs text-tk-muted">{paymentMethod==="offline"?"No online payment now — pay the full amount at the turf when you play.":"You will proceed directly to secure Razorpay checkout."}</p>
         </section>
+
+        <TurfLocation turf={turf} />
 
         <section className="mt-10"><Reviews turfId={id}/></section>
       </div>

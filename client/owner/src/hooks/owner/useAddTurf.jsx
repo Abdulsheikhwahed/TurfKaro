@@ -20,6 +20,8 @@ const addTurfSchema = yup.object().shape({
     .string()
     .required("Enter the location of the turf")
     .min(3, "Location must be at least 3 characters long"),
+  latitude: yup.number().nullable(),
+  longitude: yup.number().nullable(),
   pricePerHour: yup
     .number()
     .required("Enter the price per hour of the turf")
@@ -64,6 +66,8 @@ export default function useAddTurf() {
       sportTypes: [],
       openTime: null,
       closeTime: null,
+      latitude: null,
+      longitude: null,
     },
   });
 
@@ -92,6 +96,9 @@ export default function useAddTurf() {
     const formData = new FormData();
 
     Object.keys(data).forEach((key) => {
+      if (data[key] === null || data[key] === undefined || data[key] === "") {
+        return;
+      }
       if (key === "image") {
         if (data[key] && data[key][0]) {
           formData.append(key, data[key][0]);
@@ -147,6 +154,7 @@ export default function useAddTurf() {
     errors,
     control,
     setValue,
+    watch,
     onSubmit,
     sportTypes,
     newSportType,

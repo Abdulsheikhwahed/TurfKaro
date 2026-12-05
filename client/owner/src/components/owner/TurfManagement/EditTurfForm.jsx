@@ -1,11 +1,17 @@
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as Yup from 'yup';
+import { useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { format, parse } from 'date-fns';
+import LocationPicker from './LocationPicker';
 
 const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
+  const [pin, setPin] = useState({
+    lat: turf.latitude ?? null,
+    lng: turf.longitude ?? null,
+  });
  const validationSchema = Yup.object().shape({
    name: Yup.string().required("Name is required"),
    description: Yup.string(),
@@ -41,6 +47,8 @@ const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
     onSave(
       {
         ...data,
+        latitude: pin.lat,
+        longitude: pin.lng,
         openTime: data.openTime ? format(data.openTime, 'hh:mm a') : null,
         closeTime: data.closeTime ? format(data.closeTime, 'hh:mm a') : null,
       },
@@ -91,6 +99,11 @@ const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
           className={`input input-bordered w-full mt-2 text-sm ${errors.location ? 'input-error' : ''}`}
         />
         {errors.location && <p className="text-error text-sm">{errors.location.message}</p>}
+        <LocationPicker
+          lat={pin.lat}
+          lng={pin.lng}
+          onChange={setPin}
+        />
         <input
           type="text"
           {...register('sportsType')}
