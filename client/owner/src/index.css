@@ -8,13 +8,18 @@ body {
   font-family: "Poppins", sans-serif;
 }
 
-/* TurfKaro green accent palette for the owner application */
-.btn-primary {
+/* TurfKaro green accent on the default themes. Other daisyUI themes use
+   their own primary colour instead. */
+[data-theme="light"] .btn-primary,
+:root:not([data-theme]) .btn-primary {
   background-color: #15803d !important;
   border-color: #15803d !important;
   color: #ffffff !important;
 }
-.btn-primary:hover, .btn-primary:focus-visible {
+[data-theme="light"] .btn-primary:hover,
+[data-theme="light"] .btn-primary:focus-visible,
+:root:not([data-theme]) .btn-primary:hover,
+:root:not([data-theme]) .btn-primary:focus-visible {
   background-color: #166534 !important;
   border-color: #166534 !important;
 }
@@ -28,13 +33,24 @@ body {
   background-color: #a3e635 !important;
   border-color: #a3e635 !important;
 }
-.input.input-bordered:focus, .textarea.textarea-bordered:focus, .select.select-bordered:focus {
+[data-theme="light"] .input.input-bordered:focus,
+[data-theme="light"] .textarea.textarea-bordered:focus,
+[data-theme="light"] .select.select-bordered:focus,
+:root:not([data-theme]) .input.input-bordered:focus,
+:root:not([data-theme]) .textarea.textarea-bordered:focus,
+:root:not([data-theme]) .select.select-bordered:focus {
   border-color: #15803d !important;
   outline-color: #15803d !important;
 }
 [data-theme="dark"] .input.input-bordered:focus, [data-theme="dark"] .textarea.textarea-bordered:focus, [data-theme="dark"] .select.select-bordered:focus {
   border-color: #a3e635 !important;
   outline-color: #a3e635 !important;
+}
+[data-theme]:not([data-theme="light"]):not([data-theme="dark"]) .input.input-bordered:focus,
+[data-theme]:not([data-theme="light"]):not([data-theme="dark"]) .textarea.textarea-bordered:focus,
+[data-theme]:not([data-theme="light"]):not([data-theme="dark"]) .select.select-bordered:focus {
+  border-color: oklch(var(--p)) !important;
+  outline-color: oklch(var(--p)) !important;
 }
 
 /* Leaflet inside Tailwind: keep tiles/markers sized correctly, below app chrome */

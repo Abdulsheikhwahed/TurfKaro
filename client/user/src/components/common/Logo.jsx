@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { isDarkTheme } from "../../theme/themes";
 
 const readIsDark = () =>
-  document.documentElement.getAttribute("data-theme") === "dark";
+  isDarkTheme(document.documentElement.getAttribute("data-theme"));
 
 // Watches the theme set by ThemeSwitcher
 export const useIsDarkMode = () => {

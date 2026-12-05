@@ -9,8 +9,8 @@ body {
   font-family: "Outfit", sans-serif;
 }
 
-/* TurfKaro colors. They follow the light / dark switch (data-theme). */
-:root,
+/* TurfKaro colors. Light and dark keep their original hand-tuned palette. */
+:root:not([data-theme]),
 [data-theme="light"] {
   --tk-bg: #f8fafc;
   --tk-text: #0f172a;
@@ -35,6 +35,21 @@ body {
   --tk-on-accent: #142600;
   --tk-glass: rgba(18, 24, 33, 0.85);
   --tk-glow: rgba(163, 230, 53, 0.3);
+}
+
+/* Every other daisyUI theme: derive the TurfKaro tokens from that theme's
+   own palette, so the whole site follows the selected colours. */
+[data-theme]:not([data-theme="light"]):not([data-theme="dark"]) {
+  --tk-bg: oklch(var(--b2));
+  --tk-text: oklch(var(--bc));
+  --tk-muted: oklch(var(--bc) / 0.7);
+  --tk-surface: oklch(var(--b1));
+  --tk-surface-2: oklch(var(--b3));
+  --tk-border: oklch(var(--bc) / 0.18);
+  --tk-accent: oklch(var(--p));
+  --tk-on-accent: oklch(var(--pc));
+  --tk-glass: oklch(var(--b1) / 0.85);
+  --tk-glow: oklch(var(--p) / 0.45);
 }
 
 /* Leaflet inside Tailwind: keep tiles/markers sized correctly, below app chrome */

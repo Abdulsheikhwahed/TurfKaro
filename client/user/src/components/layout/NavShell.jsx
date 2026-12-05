@@ -1,6 +1,7 @@
 import { Link, NavLink } from "react-router-dom";
 import { Menu } from "lucide-react";
 import Logo from "../common/Logo";
+import ThemePicker from "../common/ThemePicker";
 import ThemeSwitcher from "../common/ThemeSwitcher";
 
 const desktopLink = ({ isActive }) =>
@@ -33,6 +34,7 @@ const NavShell = ({ homePath, links, action }) => (
       </ul>
 
       <div className="flex items-center gap-1">
+        <ThemePicker />
         <ThemeSwitcher />
         {action}
 

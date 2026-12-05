@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Menu } from "lucide-react";
 import ThemeSwitcher from "../common/ThemeSwitcher.jsx";
+import ThemePicker from "../common/ThemePicker.jsx";
 import Logo from "../common/Logo.jsx";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "@redux/slices/authSlice.js";
@@ -27,6 +28,7 @@ const AuthenticatedNavbar = ({ toggleSidebar }) => {
         </Link>
       </div>
       <div className="navbar-end">
+        <ThemePicker />
         <ThemeSwitcher />
         <button className="btn btn-primary" onClick={handleLogout}>
           Logout

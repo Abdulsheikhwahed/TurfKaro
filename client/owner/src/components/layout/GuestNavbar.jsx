@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import ThemeSwitcher from "../common/ThemeSwitcher";
+import ThemePicker from "../common/ThemePicker";
 import Logo from "../common/Logo";
 
 const GuestNavbar = () => {
@@ -48,6 +49,7 @@ const GuestNavbar = () => {
       </div>
 
       <div className="navbar-end">
+        <ThemePicker />
         <ThemeSwitcher />
         <Link to="/login" className="btn btn-primary">
           Login

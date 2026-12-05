@@ -1,5 +1,6 @@
 // Theme Switcher
 export {default as ThemeSwitcher} from "./ThemeSwitcher.jsx";
+export {default as ThemePicker} from "./ThemePicker.jsx";
 
 // Common Components
 export {default as FormField} from "./FormField.jsx";
