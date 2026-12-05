@@ -20,7 +20,7 @@ body {
   --tk-border: #cbd5e1;
   --tk-accent: #15803d;
   --tk-on-accent: #ffffff;
-  --tk-glass: rgba(255, 255, 255, 0.85);
+  --tk-glass: rgba(255, 255, 255, 0.55);
   --tk-glow: rgba(21, 128, 61, 0.55);
 
   /* Logo colours (inline SVG) */
@@ -40,7 +40,7 @@ body {
   --tk-border: #2c3748;
   --tk-accent: #a3e635;
   --tk-on-accent: #142600;
-  --tk-glass: rgba(18, 24, 33, 0.85);
+  --tk-glass: rgba(18, 24, 33, 0.55);
   --tk-glow: rgba(163, 230, 53, 0.3);
 
   /* Logo colours (inline SVG) */
@@ -62,7 +62,7 @@ body {
   --tk-border: oklch(var(--bc) / 0.18);
   --tk-accent: oklch(var(--p));
   --tk-on-accent: oklch(var(--pc));
-  --tk-glass: oklch(var(--b1) / 0.85);
+  --tk-glass: oklch(var(--b1) / 0.55);
   --tk-glow: oklch(var(--p) / 0.45);
 
   /* Logo follows the selected theme's palette */
