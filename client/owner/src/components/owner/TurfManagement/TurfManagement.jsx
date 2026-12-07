@@ -3,11 +3,22 @@ import useTurfManagement from "@hooks/owner/useTurfManagement";
 import EditTurfForm from "./EditTurfForm";
 import TurfCardSkeleton from "./TurfCardSkeleton";
 import TurfCard from "./TurfCard";
+import TurfPhotosModal from "./TurfPhotosModal";
 
 const TurfManagement = () => {
-  const { turfs, isLoading, error, fetchTurfs, editTurf, deleteTurf } =
-    useTurfManagement();
+  const {
+    turfs,
+    isLoading,
+    error,
+    fetchTurfs,
+    editTurf,
+    deleteTurf,
+    uploadTurfPhotos,
+    setTurfCover,
+    deleteTurfPhoto,
+  } = useTurfManagement();
   const [editingTurf, setEditingTurf] = useState(null);
+  const [photosTurfId, setPhotosTurfId] = useState(null);
 
   useEffect(() => {
     fetchTurfs();
@@ -29,6 +40,10 @@ const TurfManagement = () => {
   const handleCancelEdit = () => {
     setEditingTurf(null);
   };
+
+  const photosTurf = photosTurfId
+    ? turfs.find((turf) => turf._id === photosTurfId) || null
+    : null;
 
   if (error) {
     return <div className="text-error text-center mt-8">{error}</div>;
@@ -62,6 +77,7 @@ const TurfManagement = () => {
                   turf={turf}
                   onEdit={() => handleEdit(turf)}
                   onDelete={handleDelete}
+                  onManagePhotos={() => setPhotosTurfId(turf._id)}
                 />
               )}
             </div>
@@ -71,6 +87,16 @@ const TurfManagement = () => {
         <div className="text-center text-base-content/60 mt-8">
           No turfs available.
         </div>
+      )}
+
+      {photosTurf && (
+        <TurfPhotosModal
+          turf={photosTurf}
+          onClose={() => setPhotosTurfId(null)}
+          onUpload={uploadTurfPhotos}
+          onSetCover={setTurfCover}
+          onDelete={deleteTurfPhoto}
+        />
       )}
     </div>
   );

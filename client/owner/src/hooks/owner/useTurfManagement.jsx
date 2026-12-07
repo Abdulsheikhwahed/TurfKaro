@@ -57,6 +57,68 @@ const useTurfManagement = () => {
     }
   };
 
+  // Keep the card in sync with the photos returned by the server.
+  const applyPhotos = (turfId, payload) => {
+    setTurfs((prev) =>
+      prev.map((turf) =>
+        turf._id === turfId
+          ? { ...turf, image: payload.image ?? turf.image, images: payload.images ?? turf.images }
+          : turf
+      )
+    );
+  };
+
+  const uploadTurfPhotos = async (turfId, files) => {
+    const list = Array.from(files || []);
+    if (!list.length) {
+      toast.error("Choose at least one photo to upload.");
+      return false;
+    }
+
+    const formData = new FormData();
+    list.forEach((file) => formData.append("images", file));
+
+    try {
+      const { data } = await axiosInstance.post(
+        `/api/owner/turf/${turfId}/gallery`,
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+      applyPhotos(turfId, data);
+      toast.success(data.message || "Photos uploaded");
+      return true;
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to upload photos");
+      return false;
+    }
+  };
+
+  const setTurfCover = async (turfId, image) => {
+    try {
+      const { data } = await axiosInstance.put(`/api/owner/turf/${turfId}/cover`, { image });
+      applyPhotos(turfId, data);
+      toast.success(data.message || "Cover photo updated");
+      return true;
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to update the cover photo");
+      return false;
+    }
+  };
+
+  const deleteTurfPhoto = async (turfId, image) => {
+    try {
+      const { data } = await axiosInstance.delete(`/api/owner/turf/${turfId}/gallery`, {
+        data: { image },
+      });
+      applyPhotos(turfId, data);
+      toast.success(data.message || "Photo deleted");
+      return true;
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to delete the photo");
+      return false;
+    }
+  };
+
   return {
     turfs,
     isLoading,
@@ -65,6 +127,9 @@ const useTurfManagement = () => {
     addTurf,
     editTurf,
     deleteTurf,
+    uploadTurfPhotos,
+    setTurfCover,
+    deleteTurfPhoto,
   };
 };
 

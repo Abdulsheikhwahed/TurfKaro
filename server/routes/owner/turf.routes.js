@@ -5,6 +5,8 @@ import {
   editTurfById,
   deleteTurfById,
   uploadTurfGallery,
+  setTurfCover,
+  deleteTurfPhoto,
 } from "../../controllers/owner/turf.controller.js";
 import upload from "../../middleware/uploads/upload.middleware.js";
 import verifyOwnerToken from "../../middleware/jwt/owner.middleware.js";
@@ -21,6 +23,8 @@ turfRouter.post(
 
 turfRouter.get("/all", verifyOwnerToken, getTurfByOwner);
 turfRouter.post("/:id/gallery", verifyOwnerToken, upload.array("images", 10), uploadTurfGallery);
+turfRouter.delete("/:id/gallery", verifyOwnerToken, deleteTurfPhoto);
+turfRouter.put("/:id/cover", verifyOwnerToken, setTurfCover);
 turfRouter.put("/:id", verifyOwnerToken, editTurfById);
 turfRouter.delete("/:id", verifyOwnerToken, deleteTurfById);
 

@@ -5,6 +5,32 @@ import chalk from "chalk";
 import Review from "../../models/review.model.js"
 import Booking from "../../models/booking.model.js";
 
+// The cover can live in `images` too, so treat both fields as one photo list.
+const collectPhotos = (turf) => {
+  const photos = [];
+  for (const url of [turf.image, ...(turf.images || [])]) {
+    if (url && !photos.includes(url)) photos.push(url);
+  }
+  return photos;
+};
+
+// Pull the Cloudinary public id out of a secure_url so we can delete the asset.
+const publicIdFromUrl = (url) => {
+  const match = String(url || "").match(/\/upload\/(?:v\d+\/)?(.+)\.[a-z0-9]+$/i);
+  return match ? match[1] : null;
+};
+
+// Deleting from Cloudinary is best effort: a failure must not block the DB update.
+const destroyPhoto = async (url) => {
+  const publicId = publicIdFromUrl(url);
+  if (!publicId) return;
+  try {
+    await cloudinary.uploader.destroy(publicId);
+  } catch (err) {
+    console.error(chalk.yellow("Cloudinary delete failed:"), err.message);
+  }
+};
+
 export const turfRegister = async (req, res) => {
   const files = [...(req.files?.images || []), ...(req.files?.image || []), ...(Array.isArray(req.files) ? req.files : []), ...(req.file ? [req.file] : [])];
   const image = files[0]?.path;
@@ -120,15 +146,8 @@ export const deleteTurfById = async (req, res) => {
       });
     }
 
-    // remove the photo from Cloudinary (a failure here shouldn't block the delete)
-    const match = turf.image?.match(/\/upload\/(?:v\d+\/)?(.+)\.[a-z0-9]+$/i);
-    if (match) {
-      try {
-        await cloudinary.uploader.destroy(match[1]);
-      } catch (e) {
-        console.error(chalk.yellow("Cloudinary delete failed:"), e.message);
-      }
-    }
+    // remove every photo from Cloudinary (failures here shouldn't block the delete)
+    await Promise.all(collectPhotos(turf).map(destroyPhoto));
 
     await Review.deleteMany({ turf: id });
     await turf.deleteOne();
@@ -142,6 +161,100 @@ export const deleteTurfById = async (req, res) => {
   }
 };
 
-export const uploadTurfGallery = async (req,res) => {
- try { const turf=await Turf.findOne({_id:req.params.id,owner:req.owner.id}); if(!turf)return res.status(404).json({message:"Turf not found"}); const uploads=await Promise.all((req.files||[]).map(f=>cloudinary.uploader.upload(f.path,{folder:"TurfKaro/turfs"}))); const urls=uploads.map(u=>u.secure_url); turf.images=[...(turf.images||[]),...urls]; if(!turf.image&&urls.length)turf.image=urls[0]; await turf.save(); return res.status(200).json({success:true,images:turf.images}); }catch(e){return res.status(500).json({message:e.message});}
+export const uploadTurfGallery = async (req, res) => {
+  try {
+    const turf = await Turf.findOne({ _id: req.params.id, owner: req.owner.id });
+    if (!turf) return res.status(404).json({ success: false, message: "Turf not found" });
+
+    const files = req.files || [];
+    if (!files.length) {
+      return res.status(400).json({ success: false, message: "Choose at least one photo to upload." });
+    }
+
+    const uploads = await Promise.all(
+      files.map((file) => cloudinary.uploader.upload(file.path, { folder: "TurfKaro/turfs" }))
+    );
+    const urls = uploads.map((upload) => upload.secure_url);
+    const photos = collectPhotos(turf);
+
+    turf.images = [...photos, ...urls];
+    if (!turf.image) turf.image = urls[0];
+    await turf.save();
+
+    return res.status(200).json({
+      success: true,
+      message: `${urls.length} photo${urls.length > 1 ? "s" : ""} added`,
+      image: turf.image,
+      images: turf.images,
+    });
+  } catch (err) {
+    console.error(chalk.red(err.message));
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// Pick a gallery photo to be the cover shown on cards.
+export const setTurfCover = async (req, res) => {
+  try {
+    const { image } = req.body;
+    const turf = await Turf.findOne({ _id: req.params.id, owner: req.owner.id });
+    if (!turf) return res.status(404).json({ success: false, message: "Turf not found" });
+
+    const photos = collectPhotos(turf);
+    if (!image || !photos.includes(image)) {
+      return res.status(400).json({ success: false, message: "That photo is not in this turf's gallery." });
+    }
+
+    turf.image = image;
+    // Keep the cover first so the user-site gallery opens on it.
+    turf.images = [image, ...photos.filter((url) => url !== image)];
+    await turf.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Cover photo updated",
+      image: turf.image,
+      images: turf.images,
+    });
+  } catch (err) {
+    console.error(chalk.red(err.message));
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// Remove one photo (and its Cloudinary asset). Promotes a new cover if needed.
+export const deleteTurfPhoto = async (req, res) => {
+  try {
+    const { image } = req.body;
+    const turf = await Turf.findOne({ _id: req.params.id, owner: req.owner.id });
+    if (!turf) return res.status(404).json({ success: false, message: "Turf not found" });
+
+    const photos = collectPhotos(turf);
+    if (!image || !photos.includes(image)) {
+      return res.status(400).json({ success: false, message: "That photo is not in this turf's gallery." });
+    }
+    if (photos.length <= 1) {
+      return res.status(400).json({
+        success: false,
+        message: "A turf needs at least one photo. Upload a new one before deleting this.",
+      });
+    }
+
+    const remaining = photos.filter((url) => url !== image);
+    turf.images = remaining;
+    if (turf.image === image) turf.image = remaining[0];
+    await turf.save();
+    await destroyPhoto(image);
+
+    return res.status(200).json({
+      success: true,
+      message: "Photo deleted",
+      image: turf.image,
+      images: turf.images,
+      removed: image,
+    });
+  } catch (err) {
+    console.error(chalk.red(err.message));
+    return res.status(500).json({ success: false, message: err.message });
+  }
 };

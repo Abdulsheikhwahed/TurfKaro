@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Edit2, Trash2, Clock, MapPin, Tag, Star } from "lucide-react";
+import { Edit2, Trash2, Clock, MapPin, Tag, Star, Images } from "lucide-react";
 
-const TurfCard = ({ turf, onEdit, onDelete }) => {
+const TurfCard = ({ turf, onEdit, onDelete, onManagePhotos }) => {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -56,13 +56,21 @@ const TurfCard = ({ turf, onEdit, onDelete }) => {
             </div>
           ))}
         </div>
-        <div className="card-actions justify-end mt-4">
+        <div className="card-actions mt-4 flex-wrap justify-end">
           {onDelete && (
             <button
               className="btn btn-error btn-outline btn-sm"
               onClick={() => setConfirming(true)}
             >
               <Trash2 size={14} className="mr-1" /> Delete
+            </button>
+          )}
+          {onManagePhotos && (
+            <button
+              className="btn btn-secondary btn-outline btn-sm"
+              onClick={() => onManagePhotos(turf)}
+            >
+              <Images size={14} className="mr-1" /> Photos
             </button>
           )}
           <button
