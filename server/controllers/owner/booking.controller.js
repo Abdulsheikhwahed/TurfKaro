@@ -5,24 +5,16 @@ import Turf from "../../models/turf.model.js";
 export const getOwnerBookings = async (req, res) => {
   try {
     const ownerId = req.owner.id;
-
-    // Find turfs owned by this owner
     const ownedTurfs = await Turf.find({ owner: ownerId }).select("_id");
-    console.log(ownedTurfs.length, "ownedTurfs");
 
     if (ownedTurfs.length === 0) {
-      console.log("No bookings found for this owner's turfs");
-      return res.status(404).json({ message: "No turfs found for this owner" });
+      return res.status(200).json([]);
     }
 
     const turfIds = ownedTurfs.map((turf) => turf._id);
 
     const bookings = await Booking.aggregate([
-      {
-        $match: {
-          turf: { $in: turfIds },
-        },
-      },
+      { $match: { turf: { $in: turfIds } } },
       {
         $lookup: {
           from: "users",
@@ -33,7 +25,7 @@ export const getOwnerBookings = async (req, res) => {
       },
       {
         $lookup: {
-          from: "turves",
+          from: "turfs",
           localField: "turf",
           foreignField: "_id",
           as: "turf",
@@ -55,14 +47,16 @@ export const getOwnerBookings = async (req, res) => {
           id: "$_id",
           turfName: "$turf.name",
           userName: "$user.name",
+          userEmail: "$user.email",
           totalPrice: 1,
           paymentMethod: 1,
           paymentStatus: 1,
+          status: 1,
           bookingDate: "$createdAt",
           duration: {
             $divide: [
               { $subtract: ["$timeSlot.endTime", "$timeSlot.startTime"] },
-              1000 * 60 * 60, // Convert milliseconds to hours
+              1000 * 60 * 60,
             ],
           },
           startTime: "$timeSlot.startTime",
@@ -71,12 +65,6 @@ export const getOwnerBookings = async (req, res) => {
       },
       { $sort: { bookingDate: -1 } },
     ]);
-
-    if (bookings.length === 0) {
-      return res
-        .status(404)
-        .json({ message: "No bookings found for this owner's turfs" });
-    }
 
     return res.status(200).json(bookings);
   } catch (error) {
@@ -99,6 +87,38 @@ export const blockTurfSlot = async (req,res) => {
  } catch(e){return res.status(500).json({message:e.message});}
 };
 
-export const removeTurfBlock = async (req,res) => {
- try { const block=await TimeSlot.findOne({_id:req.params.id,status:"blocked"}).populate("turf"); if(!block||String(block.turf.owner)!==String(req.owner.id)) return res.status(404).json({message:"Block not found"}); await block.deleteOne(); return res.json({success:true}); } catch(e){return res.status(500).json({message:e.message});}
+export const getOwnerBlockedSlots = async (req, res) => {
+  try {
+    const ownedTurfs = await Turf.find({ owner: req.owner.id }).select("_id");
+    const turfIds = ownedTurfs.map((t) => t._id);
+    const blocks = await TimeSlot.find({ turf: { $in: turfIds }, status: "blocked", endTime: { $gte: new Date() } })
+      .populate("turf", "name")
+      .sort({ startTime: 1 })
+      .lean();
+    return res.status(200).json(
+      blocks.map((b) => ({
+        id: b._id,
+        turfId: b.turf?._id,
+        turfName: b.turf?.name || "Unknown turf",
+        startTime: b.startTime,
+        endTime: b.endTime,
+        reason: b.blockReason || "Owner blocked slot",
+      }))
+    );
+  } catch (e) {
+    return res.status(500).json({ message: e.message });
+  }
+};
+
+export const removeTurfBlock = async (req, res) => {
+  try {
+    const block = await TimeSlot.findOne({ _id: req.params.id, status: "blocked" }).populate("turf");
+    if (!block || String(block.turf.owner) !== String(req.owner.id)) {
+      return res.status(404).json({ message: "Block not found" });
+    }
+    await block.deleteOne();
+    return res.json({ success: true });
+  } catch (e) {
+    return res.status(500).json({ message: e.message });
+  }
 };

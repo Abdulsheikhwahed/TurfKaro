@@ -16,6 +16,7 @@ import {
   TurfManagement,
   OwnerReviews,
   OwnerBookings,
+  BlockSlots,
 } from "@components/owner";
 
 //  all the components that are used in the admin dashboard
@@ -97,6 +98,7 @@ const router = createBrowserRouter([
       { path: "turfs", element: <TurfManagement /> },
       { path: "reviews", element: <OwnerReviews /> },
       { path: "bookings", element: <OwnerBookings /> },
+      { path: "block-slots", element: <BlockSlots /> },
     ],
   },
 ]);
