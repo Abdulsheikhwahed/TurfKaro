@@ -25,7 +25,7 @@ export const getOwnerBookings = async (req, res) => {
       },
       {
         $lookup: {
-          from: "turfs",
+          from: "turves",
           localField: "turf",
           foreignField: "_id",
           as: "turf",

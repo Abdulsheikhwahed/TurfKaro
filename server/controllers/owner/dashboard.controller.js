@@ -3,6 +3,22 @@ import Review from "../../models/review.model.js";
 import Turf from "../../models/turf.model.js";
 import TimeSlot from "../../models/timeSlot.model.js";
 
+// India is UTC+05:30 with no DST. Returning the exact UTC instants that
+// bracket "today" in Asia/Kolkata keeps the day boundary correct even if the
+// server itself runs in UTC.
+const IST_OFFSET_MS = 330 * 60 * 1000;
+const istTodayWindow = (now = new Date()) => {
+  const ist = new Date(now.getTime() + IST_OFFSET_MS);
+  const startUtc = Date.UTC(
+    ist.getUTCFullYear(),
+    ist.getUTCMonth(),
+    ist.getUTCDate()
+  );
+  const start = new Date(startUtc - IST_OFFSET_MS);
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+  return { start, end };
+};
+
 export const getDashboardData = async (req, res) => {
   try {
     const ownerId = req.owner.id;
@@ -15,6 +31,9 @@ export const getDashboardData = async (req, res) => {
     const endOfDay = new Date(startOfDay);
     endOfDay.setDate(endOfDay.getDate() + 1);
 
+    // "Today" for the schedule strip, anchored to India time.
+    const { start: istStart, end: istEnd } = istTodayWindow();
+
     const [
       totalBookings,
       totalReviews,
@@ -26,7 +45,7 @@ export const getDashboardData = async (req, res) => {
       recentBookings,
       upcomingToday,
       blockedSlots,
-      todayBookings,
+      todaySchedule,
     ] = await Promise.all([
       Booking.countDocuments({ turf: { $in: turfIds } }),
       Review.countDocuments({ turf: { $in: turfIds } }),
@@ -39,7 +58,7 @@ export const getDashboardData = async (req, res) => {
         { $group: { _id: "$turf", bookings: { $sum: 1 }, revenue: { $sum: "$totalPrice" } } },
         {
           $lookup: {
-            from: "turfs",
+            from: "turves",
             localField: "_id",
             foreignField: "_id",
             as: "turfInfo",
@@ -93,10 +112,60 @@ export const getDashboardData = async (req, res) => {
         status: "blocked",
         endTime: { $gte: new Date() },
       }),
-      Booking.countDocuments({
-        turf: { $in: turfIds },
-        createdAt: { $gte: startOfDay, $lt: endOfDay },
-      }),
+      // Bookings scheduled to be played today (by slot start time), earliest
+      // first. Cancelled bookings are excluded from the strip.
+      Booking.aggregate([
+        {
+          $match: {
+            turf: { $in: turfIds },
+            status: { $ne: "cancelled" },
+          },
+        },
+        {
+          $lookup: {
+            from: "timeslots",
+            localField: "timeSlot",
+            foreignField: "_id",
+            as: "slot",
+          },
+        },
+        { $unwind: { path: "$slot", preserveNullAndEmptyArrays: true } },
+        { $match: { "slot.startTime": { $gte: istStart, $lt: istEnd } } },
+        {
+          $lookup: {
+            from: "users",
+            localField: "user",
+            foreignField: "_id",
+            as: "userInfo",
+          },
+        },
+        { $unwind: { path: "$userInfo", preserveNullAndEmptyArrays: true } },
+        {
+          $lookup: {
+            from: "turves",
+            localField: "turf",
+            foreignField: "_id",
+            as: "turfInfo",
+          },
+        },
+        { $unwind: { path: "$turfInfo", preserveNullAndEmptyArrays: true } },
+        { $sort: { "slot.startTime": 1 } },
+        {
+          $project: {
+            _id: 0,
+            id: "$_id",
+            userName: "$userInfo.name",
+            userEmail: "$userInfo.email",
+            turfName: "$turfInfo.name",
+            startTime: "$slot.startTime",
+            endTime: "$slot.endTime",
+            totalPrice: 1,
+            paymentStatus: 1,
+            paymentMethod: 1,
+            status: 1,
+          },
+        },
+      ]),
     ]);
 
     const distinctCustomers = turfIds.length
@@ -121,7 +190,8 @@ export const getDashboardData = async (req, res) => {
       },
       upcomingToday,
       blockedSlots,
-      todayBookings,
+      todayBookings: todaySchedule.length,
+      todaySchedule,
       recentBookings: recentBookings.map((b) => ({
         id: b._id,
         user: b.user?.name || "Unknown",

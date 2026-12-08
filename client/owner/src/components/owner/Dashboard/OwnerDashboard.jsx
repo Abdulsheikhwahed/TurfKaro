@@ -12,6 +12,7 @@ import {
   RevenueChart,
   DashboardSkeleton,
 } from "@components/command/DashboardUI";
+import TodayBookings from "./TodayBookings";
 
 const OwnerDashboard = () => {
   const { dashboardData, loading, error } = useOwnerDashboard();
@@ -29,6 +30,7 @@ const OwnerDashboard = () => {
     totalTurfs = 0,
     bookingsPerTurf = [],
     revenueOverTime = [],
+    todaySchedule = [],
   } = dashboardData || {};
 
   const series = useMemo(
@@ -134,6 +136,9 @@ const OwnerDashboard = () => {
           sub="from your players"
         />
       </section>
+
+      {/* Today's bookings */}
+      <TodayBookings bookings={todaySchedule} />
 
       {/* Status strip */}
       <section

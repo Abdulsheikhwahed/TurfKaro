@@ -9,6 +9,7 @@ const useOwnerDashboard = () => {
     totalTurfs: 0,
     bookingsPerTurf: [],
     revenueOverTime: [],
+    todaySchedule: [],
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

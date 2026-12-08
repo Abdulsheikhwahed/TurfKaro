@@ -69,7 +69,7 @@ const getDashboard = async (req, res) => {
         },
         {
           $lookup: {
-            from: "turfs",
+            from: "turves",
             localField: "_id",
             foreignField: "_id",
             as: "turfInfo",
