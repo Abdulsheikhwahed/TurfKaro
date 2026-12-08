@@ -16,8 +16,7 @@ export const AllTurf = () => {
     );
   }
 
-  if (!turfData || turfData.length === 0) {
-    return (
+  if (!turfData || turfData.length === 0) {    return (
       <div className="flex flex-col items-center justify-center h-64 bg-base-200 rounded-lg">
         <PackageOpen size={64} className="text-base-content/50 mb-4" />
         <p className="text-xl font-semibold text-base-content/60">

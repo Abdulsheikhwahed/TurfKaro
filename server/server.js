@@ -9,7 +9,27 @@ dotenv.config();
 const app = express();
 
 app.use(express.json());
-app.use(cors());
+
+// Allow the configured client URLs plus local/LAN dev origins (Vite binds to
+// localhost and to the machine's LAN IP with --host). Everything else is
+// rejected instead of the previous wide-open `cors()`.
+const configuredOrigins = [process.env.USER_URL, process.env.OWNER_URL].filter(Boolean);
+const isLocalOrigin = (origin) =>
+  /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(:\d+)?$/i.test(
+    origin
+  );
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || configuredOrigins.includes(origin) || isLocalOrigin(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
+    credentials: true,
+  })
+);
 
 // routes
 app.use("/api", rootRouter);

@@ -20,30 +20,14 @@ const useTurfManagement = () => {
     }
   };
 
-  const addTurf = async (newTurf) => {
-    try {
-      const response = await fetch("/api/turfs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newTurf),
-      });
-      const addedTurf = await response.json();
-      setTurfs((prev) => [...prev, addedTurf]);
-    } catch (err) {
-      setError("Failed to add turf");
-    }
-  };
-
   const editTurf = async (updatedTurf, turfId) => {
     try {
-      const response = await axiosInstance.put(
-        `/api/owner/turf/${turfId}`,
-        updatedTurf
-      );
-      const result = await response.data;
-      setTurfs(result.allTurfs);
+      await axiosInstance.put(`/api/owner/turf/${turfId}`, updatedTurf);
+      toast.success("Turf updated");
+      // Re-fetch so the card keeps the server-computed average rating.
+      await fetchTurfs();
     } catch (error) {
-      console.log(error, "error in edit turf");
+      toast.error(error.response?.data?.message || "Failed to update turf");
     }
   };
 
@@ -124,7 +108,6 @@ const useTurfManagement = () => {
     isLoading,
     error,
     fetchTurfs,
-    addTurf,
     editTurf,
     deleteTurf,
     uploadTurfPhotos,

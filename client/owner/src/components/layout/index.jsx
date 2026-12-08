@@ -1,4 +1,3 @@
-export { default as AuthenticatedNavbar } from "./AuthenticatedNavbar";
-export { default as AdminSidebar } from "./AdminSidebar";
 export { default as GuestNavbar } from "./GuestNavbar";
-export { default as OwnerSidebar } from "./OwnerSidebar";
+export { default as CommandSidebar } from "./CommandSidebar";
+export { default as CommandHeader } from "./CommandHeader";

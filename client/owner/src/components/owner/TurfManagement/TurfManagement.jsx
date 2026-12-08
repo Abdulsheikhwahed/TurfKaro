@@ -22,6 +22,8 @@ const TurfManagement = () => {
 
   useEffect(() => {
     fetchTurfs();
+    // Fetched once when the page mounts; fetchTurfs is recreated per render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleEdit = (turf) => {

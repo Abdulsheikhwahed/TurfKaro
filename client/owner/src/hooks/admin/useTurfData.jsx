@@ -26,7 +26,10 @@ const useTurfData = () => {
 
   useEffect(() => {
     fetchTurfData();
-  }, []);
+    // Reload whenever the owner in the URL changes; fetchTurfData is recreated
+    // per render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownerId]);
 
   return { turfData, loading };
 };

@@ -4,22 +4,42 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon-64.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a140f" />
     <title>TurfKaro</title>
     <script>
       // Apply the saved theme before first paint to avoid a flash.
+      // TurfKaro now defaults to the dark-green / lime theme.
       (function () {
+        var DEFAULT_THEME = "dark";
+        var MIGRATION_KEY = "tk-theme-default-v2";
+        var theme = DEFAULT_THEME;
         try {
           var raw = localStorage.getItem("persist:root");
           var saved = raw ? JSON.parse(raw) : null;
+
+          // One-time migration: older installs persisted "light" as the default.
+          if (!localStorage.getItem(MIGRATION_KEY)) {
+            localStorage.setItem(MIGRATION_KEY, "1");
+            if (saved) {
+              var themeSlice = saved.theme;
+              var parsed =
+                typeof themeSlice === "string" ? JSON.parse(themeSlice) : themeSlice;
+              if (parsed && parsed.current === "light") {
+                parsed.current = DEFAULT_THEME;
+                saved.theme = JSON.stringify(parsed);
+                localStorage.setItem("persist:root", JSON.stringify(saved));
+              }
+            }
+          }
+
           var slice = saved && saved.theme;
-          var theme =
-            typeof slice === "string"
-              ? JSON.parse(slice).current
-              : slice && slice.current;
-          document.documentElement.setAttribute("data-theme", theme || "light");
+          var stored =
+            typeof slice === "string" ? JSON.parse(slice).current : slice && slice.current;
+          if (stored) theme = stored;
         } catch (e) {
-          document.documentElement.setAttribute("data-theme", "light");
+          theme = DEFAULT_THEME;
         }
+        document.documentElement.setAttribute("data-theme", theme);
       })();
     </script>
   </head>

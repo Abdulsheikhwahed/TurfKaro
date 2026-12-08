@@ -8,6 +8,8 @@ const OwnerReviews = () => {
   if (loading) return <ReviewsSkeleton />;
   if (error) return <div className="text-error p-4">{error}</div>;
 
+  const activeTurf = turfs.find((t) => t.id === selectedTurf) || null;
+
   return (
     <div className="p-4">
       <h1 className="text-2xl font-bold mb-4">Turf Reviews</h1>
@@ -23,7 +25,7 @@ const OwnerReviews = () => {
                   <span>{turf.name}</span>
                   <span className="badge badge-sm">
                     <Star size={12} className="text-warning mr-1" />
-                    {turf.avgRating.toFixed(1)}
+                    {Number(turf.avgRating || 0).toFixed(1)}
                   </span>
                 </a>
               </li>
@@ -31,15 +33,13 @@ const OwnerReviews = () => {
           </ul>
         </div>
         <div className="w-full md:w-2/3">
-          {selectedTurf ? (
+          {activeTurf ? (
             <div>
               <h2 className="text-xl font-semibold mb-2">
-                {turfs.find((t) => t.id === selectedTurf).name} Reviews
+                {activeTurf.name} Reviews
               </h2>
               <div className="space-y-4">
-                {turfs
-                  .find((t) => t.id === selectedTurf)
-                  .reviews.map((review) => (
+                {(activeTurf.reviews || []).map((review) => (
                     <div key={review.id} className="card bg-base-100 shadow-xl">
                       <div className="card-body">
                         <div className="flex justify-between items-center">

@@ -12,6 +12,9 @@ const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
     lat: turf.latitude ?? null,
     lng: turf.longitude ?? null,
   });
+  const [sportTypesText, setSportTypesText] = useState(
+    (turf.sportTypes?.length ? turf.sportTypes : turf.sportsType ? [turf.sportsType] : []).join(", ")
+  );
  const validationSchema = Yup.object().shape({
    name: Yup.string().required("Name is required"),
    description: Yup.string(),
@@ -31,7 +34,6 @@ const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
     register,
     handleSubmit,
     control,
-    setValue,
     getValues,
     formState: { errors },
   } = useForm({
@@ -44,9 +46,16 @@ const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
   });
 
   const onSubmit = (data) => {
+    const rest = { ...data };
+    delete rest.sportsType;
+    delete rest.sportTypes;
     onSave(
       {
-        ...data,
+        ...rest,
+        sportTypes: sportTypesText
+          .split(",")
+          .map((value) => value.trim())
+          .filter(Boolean),
         latitude: pin.lat,
         longitude: pin.lng,
         openTime: data.openTime ? format(data.openTime, 'hh:mm a') : null,
@@ -106,9 +115,10 @@ const EditTurfForm = ({ turf, onSave, onCancel, turfId }) => {
         />
         <input
           type="text"
-          {...register('sportsType')}
-          placeholder="Sports Type"
-          className={`input input-bordered w-full mt-2 text-sm `}
+          value={sportTypesText}
+          onChange={(e) => setSportTypesText(e.target.value)}
+          placeholder="Sports types (comma separated)"
+          className="input input-bordered w-full mt-2 text-sm"
         />
  
       <div className="flex flex-col sm:flex-row gap-4 mt-2">

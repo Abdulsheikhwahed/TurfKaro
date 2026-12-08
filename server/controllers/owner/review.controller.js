@@ -32,7 +32,7 @@ export const getTurfsWithReviews = async (req, res) => {
         avgRating: parseFloat(avgRating.toFixed(1)),
         reviews: turfReviews.map((review) => ({
           id: review._id,
-          userName: review.user.name,
+          userName: review.user?.name || "Deleted user",
           rating: review.rating,
           comment: review.comment,
           createdAt: review.createdAt,

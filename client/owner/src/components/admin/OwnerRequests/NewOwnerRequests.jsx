@@ -1,4 +1,3 @@
-import React from "react";
 import useOwnerRequests from "@hooks/admin/useOwnerRequests";
 // import useOwnerRequests from "../../../hooks/admin/useOwnerRequests";
 import OwnerRequestCard from "./OwnerRequestsCard";

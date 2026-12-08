@@ -1,5 +1,4 @@
 // src/components/OwnerViewer/OwnerCard.jsx
-import React from "react";
 import { User, Mail, Phone, Calendar, MapPin } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { Link } from "react-router-dom";

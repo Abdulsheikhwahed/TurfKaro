@@ -120,8 +120,6 @@ export default function useAddTurf() {
       }
     });
 
-    for (let [key, value] of formData.entries()) {
-     }
     try {
       const response = await axiosInstance.post(
         "/api/owner/turf/register",

@@ -23,27 +23,20 @@ const useOwnerRequests = () => {
         setRejectedRequests(allRejectedRequests);
         return;
       }
-      setSearchTerm(term);
-      const filtered =
-        currentPath === "new"
-          ? requests.filter(
-              (request) =>
-                request.name.toLowerCase().includes(term.toLowerCase()) ||
-                request.email.toLowerCase().includes(term.toLowerCase())
-            )
-          : rejectedRequests.filter(
-              (request) =>
-                request.name.toLowerCase().includes(term.toLowerCase()) ||
-                request.email.toLowerCase().includes(term.toLowerCase())
-            );
+      const needle = term.toLowerCase();
+      const matches = (request) =>
+        request.name.toLowerCase().includes(needle) ||
+        request.email.toLowerCase().includes(needle);
 
+      // Always filter from the full lists so repeated searches don't keep
+      // narrowing the already-filtered results.
       if (currentPath === "new") {
-        setRequests(filtered);
+        setRequests(allRequests.filter(matches));
       } else if (currentPath === "rejected") {
-        setRejectedRequests(filtered);
+        setRejectedRequests(allRejectedRequests.filter(matches));
       }
     },
-    [allRequests, allRejectedRequests]
+    [allRequests, allRejectedRequests, currentPath]
   );
 
   const fetchRequests = async () => {

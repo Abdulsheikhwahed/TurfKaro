@@ -5,7 +5,7 @@ const useOwnerBookings = () => {
   const [allBookings, setAllBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [filterDays, setFilterDays] = useState(30);
+  const [filterDays, setFilterDays] = useState(0);
   const [sortConfig, setSortConfig] = useState(null);
 
   useEffect(() => {
@@ -20,6 +20,11 @@ const useOwnerBookings = () => {
       setAllBookings(result);
       setLoading(false);
     } catch (err) {
+      if (err.response?.status === 404) {
+        setAllBookings([]);
+        setLoading(false);
+        return;
+      }
       if (err.response?.data?.message) {
         setError(err.response.data.message);
       } else {
@@ -30,6 +35,7 @@ const useOwnerBookings = () => {
   };
 
   const filteredBookings = useMemo(() => {
+    if (!filterDays) return allBookings;
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - filterDays);
     return allBookings.filter(

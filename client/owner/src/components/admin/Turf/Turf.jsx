@@ -1,4 +1,3 @@
-import React from "react";
 import { MapPin, Clock, Star, Calendar } from "lucide-react";
 import { format } from "date-fns";
 

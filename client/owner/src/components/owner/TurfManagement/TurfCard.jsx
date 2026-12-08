@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Edit2, Trash2, Clock, MapPin, Tag, Star, Images } from "lucide-react";
 
 const TurfCard = ({ turf, onEdit, onDelete, onManagePhotos }) => {
@@ -50,8 +50,8 @@ const TurfCard = ({ turf, onEdit, onDelete, onManagePhotos }) => {
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
-          {turf.sportTypes.map((sport, index) => (
-            <div key={index} className="badge badge-accent mt-2">
+          {(turf.sportTypes || []).map((sport, index) => (
+            <div key={`${sport}-${index}`} className="badge badge-accent mt-2">
               {sport}
             </div>
           ))}

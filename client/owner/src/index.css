@@ -1,92 +1,129 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 body {
-  font-family: "Poppins", sans-serif;
+  font-family: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  background-color: oklch(var(--b1));
+  color: oklch(var(--bc));
 }
 
-/* Logo colours (inline SVG) */
+/* ============================================================
+   TurfKaro brand themes
+   ------------------------------------------------------------
+   These rules override the daisyUI token set so the dark-green +
+   lime look is the default and *everything* (buttons, badges, charts,
+   borders, focus rings, utilities) follows the selected theme.
+   The other 30 daisyUI themes are left untouched.
+   ============================================================ */
+
+/* Default (before React mounts) and the explicit "dark" theme. */
 :root:not([data-theme]),
-[data-theme="light"] {
-  --logo-mark: #0b3d2e;
-  --logo-badge: #b6f23c;
-  --logo-word: #0b3d2e;
-  --logo-accent: #1f8a4c;
-  --logo-shadow: #0b3d2e;
-
-  --tk-accent: #15803d;
-  --tk-on-accent: #ffffff;
-}
-
 [data-theme="dark"] {
-  --logo-mark: #b6f23c;
-  --logo-badge: #0b3d2e;
-  --logo-word: #f1f5f9;
-  --logo-accent: #b6f23c;
-  --logo-shadow: #000000;
+  color-scheme: dark;
 
-  --tk-accent: #84cc16;
-  --tk-on-accent: #142600;
+  /* daisyUI core palette — deep forest + lime */
+  --b1: 17.94% 0.0181 162.12;
+  --b2: 21.09% 0.0241 161.64;
+  --b3: 26.12% 0.0381 160.38;
+  --bc: 95.67% 0.0207 152.19;
+  --p: 90.02% 0.1938 123.16;
+  --pc: 21.70% 0.0407 148.64;
+  --s: 78.45% 0.1325 181.91;
+  --sc: 23.02% 0.0408 170.11;
+  --a: 84.93% 0.2073 128.85;
+  --ac: 24.34% 0.0667 131.21;
+  --n: 27.08% 0.0283 160.62;
+  --nc: 91.60% 0.0225 155.90;
+  --in: 75.35% 0.1390 232.66;
+  --inc: 29.35% 0.0632 243.16;
+  --su: 80.03% 0.1821 151.71;
+  --suc: 26.64% 0.0628 152.93;
+  --wa: 83.69% 0.1644 84.43;
+  --wac: 27.91% 0.0742 45.64;
+  --er: 71.06% 0.1661 22.22;
+  --erc: 25.75% 0.0886 26.04;
+
+  /* App-level tokens */
+  --tk-bg: #060f0a;
+  --tk-text: #e7f5ea;
+  --tk-muted: #9db6a6;
+  --tk-surface: #0e1c15;
+  --tk-surface-2: #122a1e;
+  --tk-border: rgba(198, 242, 74, 0.14);
+  --tk-accent: #c6f24a;
+  --tk-on-accent: #0b1f0f;
+
+  /* Logo */
+  --logo-mark: #c6f24a;
+  --logo-badge: #0b1f0f;
+  --logo-word: #e7f5ea;
+  --logo-accent: #e7f5ea;
+  --logo-shadow: #000000;
 }
 
+/* Light theme: bright, green-tinted surfaces with the same lime accent. */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --b1: 98.21% 0.0118 133.38;
+  --b2: 95.73% 0.0253 134.26;
+  --b3: 93.06% 0.0423 135.47;
+  --bc: 23.84% 0.0359 157.16;
+  --p: 76.81% 0.2044 130.85;
+  --pc: 27.41% 0.0688 132.11;
+  --s: 60.02% 0.1038 184.70;
+  --sc: 100.00% 0.0000 89.88;
+  --a: 62.71% 0.1699 149.21;
+  --ac: 100.00% 0.0000 89.88;
+  --n: 31.05% 0.0287 158.40;
+  --nc: 95.40% 0.0149 158.25;
+  --in: 58.76% 0.1389 241.97;
+  --inc: 100.00% 0.0000 89.88;
+  --su: 62.71% 0.1699 149.21;
+  --suc: 100.00% 0.0000 89.88;
+  --wa: 66.58% 0.1574 58.32;
+  --wac: 100.00% 0.0000 89.88;
+  --er: 57.71% 0.2152 27.33;
+  --erc: 100.00% 0.0000 89.88;
+
+  --tk-bg: #eef7e9;
+  --tk-text: #0f2418;
+  --tk-muted: #4f6b58;
+  --tk-surface: #ffffff;
+  --tk-surface-2: #eaf5e4;
+  --tk-border: rgba(15, 36, 24, 0.12);
+  --tk-accent: #3f6212;
+  --tk-on-accent: #ffffff;
+
+  --logo-mark: #15803d;
+  --logo-badge: #f6fbf3;
+  --logo-word: #0f2418;
+  --logo-accent: #15803d;
+  --logo-shadow: #0f2418;
+}
+
+/* Any other daisyUI theme: derive logo + app tokens from its own palette. */
 [data-theme]:not([data-theme="light"]):not([data-theme="dark"]) {
   --logo-mark: oklch(var(--p));
   --logo-badge: oklch(var(--pc));
   --logo-word: oklch(var(--bc));
-  --logo-accent: color-mix(in oklch, oklch(var(--p)) 60%, oklch(var(--bc)) 40%);
+  --logo-accent: oklch(var(--p));
   --logo-shadow: #000000;
 
   --tk-accent: oklch(var(--p));
   --tk-on-accent: oklch(var(--pc));
+  --tk-bg: oklch(var(--b1));
+  --tk-text: oklch(var(--bc));
+  --tk-muted: color-mix(in oklch, oklch(var(--bc)) 62%, transparent);
+  --tk-surface: oklch(var(--b1));
+  --tk-surface-2: oklch(var(--b2));
+  --tk-border: color-mix(in oklch, oklch(var(--bc)) 14%, transparent);
 }
 
-/* TurfKaro green accent on the default themes. Other daisyUI themes use
-   their own primary colour instead. */
-[data-theme="light"] .btn-primary,
-:root:not([data-theme]) .btn-primary {
-  background-color: #15803d !important;
-  border-color: #15803d !important;
-  color: #ffffff !important;
-}
-[data-theme="light"] .btn-primary:hover,
-[data-theme="light"] .btn-primary:focus-visible,
-:root:not([data-theme]) .btn-primary:hover,
-:root:not([data-theme]) .btn-primary:focus-visible {
-  background-color: #166534 !important;
-  border-color: #166534 !important;
-}
 .btn-primary:disabled { opacity: 0.6; }
-[data-theme="dark"] .btn-primary {
-  background-color: #84cc16 !important;
-  border-color: #84cc16 !important;
-  color: #142600 !important;
-}
-[data-theme="dark"] .btn-primary:hover, [data-theme="dark"] .btn-primary:focus-visible {
-  background-color: #a3e635 !important;
-  border-color: #a3e635 !important;
-}
-[data-theme="light"] .input.input-bordered:focus,
-[data-theme="light"] .textarea.textarea-bordered:focus,
-[data-theme="light"] .select.select-bordered:focus,
-:root:not([data-theme]) .input.input-bordered:focus,
-:root:not([data-theme]) .textarea.textarea-bordered:focus,
-:root:not([data-theme]) .select.select-bordered:focus {
-  border-color: #15803d !important;
-  outline-color: #15803d !important;
-}
-[data-theme="dark"] .input.input-bordered:focus, [data-theme="dark"] .textarea.textarea-bordered:focus, [data-theme="dark"] .select.select-bordered:focus {
-  border-color: #a3e635 !important;
-  outline-color: #a3e635 !important;
-}
-[data-theme]:not([data-theme="light"]):not([data-theme="dark"]) .input.input-bordered:focus,
-[data-theme]:not([data-theme="light"]):not([data-theme="dark"]) .textarea.textarea-bordered:focus,
-[data-theme]:not([data-theme="light"]):not([data-theme="dark"]) .select.select-bordered:focus {
-  border-color: oklch(var(--p)) !important;
-  outline-color: oklch(var(--p)) !important;
-}
 
 /* Leaflet inside Tailwind: keep tiles/markers sized correctly, below app chrome */
 .leaflet-container {
@@ -329,4 +366,12 @@ body {
   padding: 3rem 1.5rem;
   text-align: center;
   color: color-mix(in oklch, oklch(var(--bc)) 55%, transparent);
+}
+
+/* Mobile drawer scrim — intentionally opaque enough that the page behind
+   the sidebar cannot bleed through while the menu is open. */
+.cc-scrim {
+  background: var(--tk-bg);
+  opacity: 0.82;
+  backdrop-filter: blur(2px);
 }

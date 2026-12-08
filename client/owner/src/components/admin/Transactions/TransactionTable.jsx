@@ -1,4 +1,3 @@
-import React from "react";
 import Avatar from "react-avatar";
 import { ChevronUp, ChevronDown } from "lucide-react";
 

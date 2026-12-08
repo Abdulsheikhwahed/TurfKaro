@@ -39,9 +39,9 @@ export const getOwnerBookings = async (req, res) => {
           as: "timeSlot",
         },
       },
-      { $unwind: "$user" },
-      { $unwind: "$turf" },
-      { $unwind: "$timeSlot" },
+      { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
+      { $unwind: { path: "$turf", preserveNullAndEmptyArrays: true } },
+      { $unwind: { path: "$timeSlot", preserveNullAndEmptyArrays: true } },
       {
         $project: {
           id: "$_id",
@@ -54,9 +54,15 @@ export const getOwnerBookings = async (req, res) => {
           status: 1,
           bookingDate: "$createdAt",
           duration: {
-            $divide: [
-              { $subtract: ["$timeSlot.endTime", "$timeSlot.startTime"] },
-              1000 * 60 * 60,
+            $cond: [
+              { $and: ["$timeSlot.startTime", "$timeSlot.endTime"] },
+              {
+                $divide: [
+                  { $subtract: ["$timeSlot.endTime", "$timeSlot.startTime"] },
+                  1000 * 60 * 60,
+                ],
+              },
+              null,
             ],
           },
           startTime: "$timeSlot.startTime",
@@ -113,7 +119,7 @@ export const getOwnerBlockedSlots = async (req, res) => {
 export const removeTurfBlock = async (req, res) => {
   try {
     const block = await TimeSlot.findOne({ _id: req.params.id, status: "blocked" }).populate("turf");
-    if (!block || String(block.turf.owner) !== String(req.owner.id)) {
+    if (!block || !block.turf || String(block.turf.owner) !== String(req.owner.id)) {
       return res.status(404).json({ message: "Block not found" });
     }
     await block.deleteOne();

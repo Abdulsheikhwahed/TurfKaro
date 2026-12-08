@@ -13,10 +13,9 @@ module.exports = {
   plugins: ['react-refresh'],
   rules: {
     'react/jsx-no-target-blank': 'off',
-    'react-refresh/only-export-components': [
-      'warn',
-      { allowConstantExport: true },
-    ],
+    'react/prop-types': 'off',
+    // Several modules intentionally co-locate components with shared
+    // constants/helpers; that is fine for this app.
+    'react-refresh/only-export-components': 'off',
   },
-  "react/prop-types": "off",
 }

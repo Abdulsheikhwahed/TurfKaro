@@ -6,13 +6,25 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: "#22c55e",
-        "primary-focus": "#16a34a",
-        // Theme-aware brand accent (values live in index.css)
+        // Theme-aware TurfKaro palette (values live in index.css).
+        // Primary / secondary / accent / base now come from daisyUI so that
+        // every utility follows the selected theme.
         tk: {
+          bg: "var(--tk-bg)",
+          text: "var(--tk-text)",
+          muted: "var(--tk-muted)",
+          surface: "var(--tk-surface)",
+          "surface-2": "var(--tk-surface-2)",
+          border: "var(--tk-border)",
           accent: "var(--tk-accent)",
           "on-accent": "var(--tk-on-accent)",
         },
+      },
+      fontFamily: {
+        sans: ["Space Grotesk", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Space Grotesk", "ui-sans-serif", "system-ui", "sans-serif"],
+        ui: ["Space Grotesk", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       backgroundImage: {
         banner: "url('/r.png')",
@@ -62,6 +74,6 @@ export default {
     utils: true,
     rtl: false,
     prefix: "",
-    logs: true,
+    logs: false,
   },
 };

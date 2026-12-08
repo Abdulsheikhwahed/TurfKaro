@@ -64,8 +64,9 @@ export const getDashboardData = async (req, res) => {
             bookings: { $sum: 1 },
           },
         },
+        { $sort: { _id: -1 } },
+        { $limit: 60 },
         { $sort: { _id: 1 } },
-        { $limit: 30 },
       ]),
       Booking.aggregate([
         { $match: { turf: { $in: turfIds } } },

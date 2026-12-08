@@ -1,8 +1,7 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 
 // import {ProtectedRoute} from "@components/ProtectedRoute"
 
-import Home from "@pages/Home.jsx";
 import Login from "@pages/Login";
 import SignUp from "@pages/SignUp";
 
@@ -43,8 +42,9 @@ const router = createBrowserRouter([
     errorElement: <NotFound />,
     children: [
       {
+        // No marketing landing page: the site opens straight on login.
         path: "",
-        element: <Home />,
+        element: <Navigate to="/login" replace />,
       },
       {
         path: "login",

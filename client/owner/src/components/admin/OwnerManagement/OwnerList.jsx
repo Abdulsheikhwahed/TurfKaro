@@ -1,10 +1,11 @@
-import React from "react";
 import OwnerCard from "./OwnerCard";
 
 const OwnerList = ({ owners }) => {
+  const list = Array.isArray(owners) ? owners : [];
+
   return (
-    <> 
-      {owners.length === 0 && (
+    <>
+      {list.length === 0 && (
         <div className="alert alert-info shadow-lg w-full">
           <div>
             <span>No owners at the moment.</span>
@@ -12,7 +13,7 @@ const OwnerList = ({ owners }) => {
         </div>
       )}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {owners.map((owner) => (
+        {list.map((owner) => (
           <OwnerCard key={owner._id} owner={owner} />
         ))}
       </div>
@@ -21,5 +22,3 @@ const OwnerList = ({ owners }) => {
 };
 
 export default OwnerList;
-
-

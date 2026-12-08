@@ -1,11 +1,19 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { LogOut, Menu, Plus } from "lucide-react";
+import { LogOut, Menu, Plus, UserPlus } from "lucide-react";
 import ThemePicker from "../common/ThemePicker.jsx";
 import ThemeSwitcher from "../common/ThemeSwitcher.jsx";
 import { logout } from "@redux/slices/authSlice.js";
 
 const titles = [
+  { match: "/admin/owner-requests/new", crumb: "Operations / Owner Requests", title: "New Owner Requests" },
+  { match: "/admin/owner-requests/rejected", crumb: "Operations / Owner Requests", title: "Rejected Requests" },
+  { match: "/admin/owners", crumb: "Business / Owners", title: "Owners" },
+  { match: "/admin/users", crumb: "Business / Users", title: "Users" },
+  { match: "/admin/turfs", crumb: "Operations / Turfs", title: "All Turfs" },
+  { match: "/admin/transactions", crumb: "Business / Revenue", title: "Revenue & Payments" },
+  { match: "/admin", crumb: "Overview / Command Center", title: "Command Center" },
+
   { match: "/owner/turfs", crumb: "Operations / My Turfs", title: "My Turfs" },
   { match: "/owner/add-turf", crumb: "Operations / Add Turf", title: "Add Turf" },
   { match: "/owner/bookings", crumb: "Operations / Bookings", title: "Bookings" },
@@ -27,8 +35,9 @@ const CommandHeader = ({ onMenu }) => {
     (state) => state?.auth?.user?.name || state?.auth?.name || ""
   );
 
+  const isAdmin = role === "admin";
   const { crumb, title } = getTitle(pathname);
-  const roleLabel = role === "admin" ? "Administrator" : "Turf Owner";
+  const roleLabel = isAdmin ? "Administrator" : "Turf Owner";
   const initials =
     (displayName || roleLabel)
       .split(" ")
@@ -43,50 +52,50 @@ const CommandHeader = ({ onMenu }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b border-base-content/10 bg-base-300/90 px-4 backdrop-blur-md lg:px-6">
+    <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-base-content/10 bg-base-100/90 px-4 backdrop-blur-md lg:px-6">
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"
           onClick={onMenu}
           aria-label="Open menu"
-          className="inline-flex h-9 w-9 items-center justify-center rounded border border-base-content/10 lg:hidden"
+          className="inline-flex h-9 w-9 items-center justify-center rounded border border-base-content/10 text-base-content/80 hover:bg-base-300 lg:hidden"
         >
           <Menu size={20} />
         </button>
         <div className="flex min-w-0 flex-col">
-          <span className="tk-mono truncate text-xs text-base-content/60">{crumb}</span>
+          <span className="tk-mono truncate text-[11px] uppercase tracking-[0.12em] text-base-content/50">
+            {crumb}
+          </span>
           <h2 className="truncate text-base font-semibold leading-tight">{title}</h2>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
-        <span className="tk-mono hidden items-center gap-1 rounded border border-base-content/10 bg-primary/15 px-2 py-1 text-xs xl:inline-flex">
-          <span className="h-2 w-2 rounded-full bg-primary" />
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <span className="tk-mono hidden items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary xl:inline-flex">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
           System Online
         </span>
 
         <ThemePicker />
-        <span className="hidden sm:block">
-          <ThemeSwitcher />
-        </span>
+        <ThemeSwitcher />
 
         <Link
-          to="/owner/add-turf"
-          className="inline-flex items-center gap-1 rounded bg-primary px-3 py-1.5 text-[13px] font-semibold text-primary-content hover:opacity-90"
+          to={isAdmin ? "/admin/owner-requests/new" : "/owner/add-turf"}
+          className="inline-flex items-center gap-1 rounded bg-primary px-3 py-1.5 text-[13px] font-semibold text-primary-content transition hover:brightness-95"
         >
-          <Plus size={16} />
-          <span className="hidden sm:inline">Add Turf</span>
+          {isAdmin ? <UserPlus size={16} /> : <Plus size={16} />}
+          <span className="hidden sm:inline">{isAdmin ? "Requests" : "Add Turf"}</span>
         </Link>
 
         <div className="flex items-center gap-2 border-l border-base-content/10 pl-2">
-          <div className="tk-head flex h-8 w-8 items-center justify-center rounded border border-base-content/10 bg-primary/15 text-sm font-semibold text-primary">
+          <div className="tk-head flex h-8 w-8 items-center justify-center rounded bg-primary text-sm font-semibold text-primary-content">
             {initials}
           </div>
           <div className="hidden flex-col xl:flex">
             <span className="text-xs font-medium leading-tight">
               {displayName || roleLabel}
             </span>
-            <span className="tk-mono text-xs leading-tight text-base-content/60">
+            <span className="tk-mono text-[11px] leading-tight text-base-content/55">
               {roleLabel}
             </span>
           </div>

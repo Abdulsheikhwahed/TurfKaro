@@ -1,38 +1,79 @@
 /*
   Command-center look for the owner area.
-  Everything is scoped under .tk-shell and built from daisyUI/Tailwind
-  tokens (via @apply), so it follows whichever theme is selected.
+  Everything is scoped under .tk-shell and built from daisyUI tokens, so it
+  follows whichever of the 32 themes is selected.
 */
 
+/* ---------- Fonts: Inter for text, Space Grotesk for headings, JetBrains Mono for small data ---------- */
 .tk-shell {
-  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Space Grotesk", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: var(--tk-bg);
+  background-image:
+    radial-gradient(60rem 28rem at 100% -8%, oklch(var(--p) / 0.12), transparent 68%),
+    radial-gradient(48rem 26rem at 0% 108%, oklch(var(--s) / 0.1), transparent 70%);
+  background-attachment: fixed;
 }
 
-.tk-shell .tk-head {
+.tk-shell .tk-head,
+.tk-shell .tk-page h1,
+.tk-shell .tk-page .card-title,
+.tk-shell .tk-page .stat-value,
+.tk-shell .tk-page .modal-box h3 {
   font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
 }
 
-.tk-shell .tk-mono {
+.tk-shell .tk-mono,
+.tk-shell .tk-page .badge,
+.tk-shell .tk-page .stat-desc {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+/* ---------- Page wrapper ---------- */
 /* Existing pages draw their own full-height grey background; let the shell own it. */
 .tk-shell .tk-page > .min-h-screen {
   @apply min-h-0 bg-transparent p-0;
 }
 
-.tk-shell .tk-page h1 {
-  @apply tracking-tight;
-}
-
-/* Cards and panels */
+/* ---------- Cards and panels (this includes the turf cards) ---------- */
 .tk-shell .tk-page .card[class~="bg-base-100"],
 .tk-shell .tk-page .stats,
 .tk-shell .tk-page .overflow-x-auto[class~="bg-base-100"] {
   @apply rounded-lg border border-base-content/10 bg-base-200 shadow-none;
 }
 
-/* Tables */
+.tk-shell .tk-page .card[class~="bg-base-100"] {
+  border-top: 2px solid oklch(var(--p));
+  transition: border-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.tk-shell .tk-page .card[class~="bg-base-100"]:hover {
+  border-color: oklch(var(--p) / 0.5);
+}
+
+.tk-shell .tk-page .card figure img {
+  border-radius: 0.375rem;
+}
+
+.tk-shell .tk-page .card-title {
+  font-weight: 600;
+}
+
+.tk-shell .tk-page .badge {
+  border-radius: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+/* ---------- Buttons: same compact shape as the command center ---------- */
+.tk-shell .btn {
+  border-radius: 0.375rem;
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* ---------- Tables ---------- */
 .tk-shell .tk-page .table thead th {
   @apply border-b border-base-content/10 bg-transparent text-xs font-medium normal-case text-base-content/60;
 }
@@ -45,9 +86,20 @@
   @apply bg-base-content/5;
 }
 
-/* Form controls */
+.tk-shell .tk-page .table td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Form controls ---------- */
 .tk-shell .tk-page .input-bordered,
 .tk-shell .tk-page .select-bordered,
 .tk-shell .tk-page .textarea-bordered {
   @apply border-base-content/15 bg-base-100;
+}
+
+.tk-shell .tk-page .input-bordered:focus,
+.tk-shell .tk-page .select-bordered:focus,
+.tk-shell .tk-page .textarea-bordered:focus {
+  border-color: oklch(var(--p));
+  outline-color: oklch(var(--p));
 }

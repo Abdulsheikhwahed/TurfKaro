@@ -2,8 +2,16 @@ import { validationResult } from "express-validator";
 import cloudinary from "../../utils/cloudinary.js";
 import Turf from "../../models/turf.model.js";
 import chalk from "chalk";
+import fs from "fs/promises";
 import Review from "../../models/review.model.js"
 import Booking from "../../models/booking.model.js";
+
+// Multer writes uploads to disk; Cloudinary only needs the file once.
+const cleanupLocalFiles = async (files = []) => {
+  await Promise.allSettled(
+    files.map((file) => (file?.path ? fs.unlink(file.path) : Promise.resolve()))
+  );
+};
 
 // The cover can live in `images` too, so treat both fields as one photo list.
 const collectPhotos = (turf) => {
@@ -31,9 +39,38 @@ const destroyPhoto = async (url) => {
   }
 };
 
+// Normalise sport types coming from either a JSON body (string/array) or a
+// multipart form (array of strings). Never assumes an array already exists.
+const normaliseSportTypes = (...values) => {
+  const out = [];
+  for (const value of values) {
+    if (value === undefined || value === null || value === "") continue;
+    const list = Array.isArray(value) ? value : [value];
+    for (const item of list) {
+      const name = String(item).trim();
+      if (name && !out.includes(name)) out.push(name);
+    }
+  }
+  return out;
+};
+
+// Only these fields may be written from a request body. Keeps `owner`,
+// `_id`, timestamps and review refs safe from tampering.
+const TURF_EDITABLE_FIELDS = [
+  "name",
+  "description",
+  "location",
+  "latitude",
+  "longitude",
+  "pricePerHour",
+  "openTime",
+  "closeTime",
+  "image",
+  "images",
+];
+
 export const turfRegister = async (req, res) => {
   const files = [...(req.files?.images || []), ...(req.files?.image || []), ...(Array.isArray(req.files) ? req.files : []), ...(req.file ? [req.file] : [])];
-  const image = files[0]?.path;
   const owner = req.owner.id;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -42,9 +79,25 @@ export const turfRegister = async (req, res) => {
   try {
     // upload the turf image to cloudinary
     const uploaded = await Promise.all((files || []).map((file) => cloudinary.uploader.upload(file.path, { folder: "TurfKaro/turfs" })));
-    const turfImage = uploaded[0] || (image ? await cloudinary.uploader.upload(image, { folder: "TurfKaro/turfs" }) : null);
+    await cleanupLocalFiles(files);
+    const turfImage = uploaded[0];
     if (!turfImage) return res.status(400).json({success:false,message:"At least one turf photo is required"});
-    const turf = new Turf({ image: turfImage.secure_url, images: uploaded.map((u) => u.secure_url), owner, ...req.body });
+
+    const body = req.body || {};
+    const turf = new Turf({
+      name: body.name,
+      description: body.description,
+      location: body.location,
+      latitude: body.latitude,
+      longitude: body.longitude,
+      pricePerHour: body.pricePerHour,
+      openTime: body.openTime,
+      closeTime: body.closeTime,
+      sportTypes: normaliseSportTypes(body.sportTypes, body.sportsType),
+      image: turfImage.secure_url,
+      images: uploaded.map((u) => u.secure_url),
+      owner,
+    });
     await turf.save();
     return res
       .status(201)
@@ -94,16 +147,20 @@ export const editTurfById = async (req, res) => {
   const owner = req.owner.id;
 
   const { id } = req.params;
-  const { sportTypes, sportsType, ...otherDetails } = req.body;
-  if (req.body.sportsType) {
-    sportTypes.push(sportsType);
+  const body = req.body || {};
+  const { sportTypes, sportsType } = body;
+
+  // Build an explicit whitelist so `owner`, `_id`, `reviews` etc. can never
+  // be overwritten through the edit form.
+  const updatedTurfData = {};
+  for (const key of TURF_EDITABLE_FIELDS) {
+    if (body[key] !== undefined) updatedTurfData[key] = body[key];
   }
 
-
-  const updatedTurfData = {
-    ...otherDetails,
-    sportTypes,
-  };
+  // Accept both the modern `sportTypes` array and the legacy `sportsType`
+  // string. Only replace the list when at least one value was sent.
+  const nextSportTypes = normaliseSportTypes(sportTypes, sportsType);
+  if (nextSportTypes.length > 0) updatedTurfData.sportTypes = nextSportTypes;
 
   try {
     const updatedTurf = await Turf.findOne({ owner: owner, _id: id });
@@ -115,6 +172,7 @@ export const editTurfById = async (req, res) => {
 
     await Turf.findOneAndUpdate({ owner: owner, _id: id }, updatedTurfData, {
       new: true,
+      runValidators: true,
     });
     const allTurfs = await Turf.find({ owner: owner });
     return res
@@ -174,6 +232,7 @@ export const uploadTurfGallery = async (req, res) => {
     const uploads = await Promise.all(
       files.map((file) => cloudinary.uploader.upload(file.path, { folder: "TurfKaro/turfs" }))
     );
+    await cleanupLocalFiles(files);
     const urls = uploads.map((upload) => upload.secure_url);
     const photos = collectPhotos(turf);
 
