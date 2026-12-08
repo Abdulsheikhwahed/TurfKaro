@@ -1,0 +1,53 @@
+/*
+  Command-center look for the owner area.
+  Everything is scoped under .tk-shell and built from daisyUI/Tailwind
+  tokens (via @apply), so it follows whichever theme is selected.
+*/
+
+.tk-shell {
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.tk-shell .tk-head {
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+
+.tk-shell .tk-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Existing pages draw their own full-height grey background; let the shell own it. */
+.tk-shell .tk-page > .min-h-screen {
+  @apply min-h-0 bg-transparent p-0;
+}
+
+.tk-shell .tk-page h1 {
+  @apply tracking-tight;
+}
+
+/* Cards and panels */
+.tk-shell .tk-page .card[class~="bg-base-100"],
+.tk-shell .tk-page .stats,
+.tk-shell .tk-page .overflow-x-auto[class~="bg-base-100"] {
+  @apply rounded-lg border border-base-content/10 bg-base-200 shadow-none;
+}
+
+/* Tables */
+.tk-shell .tk-page .table thead th {
+  @apply border-b border-base-content/10 bg-transparent text-xs font-medium normal-case text-base-content/60;
+}
+
+.tk-shell .tk-page .table tbody tr {
+  @apply border-base-content/10;
+}
+
+.tk-shell .tk-page .table tbody tr:hover {
+  @apply bg-base-content/5;
+}
+
+/* Form controls */
+.tk-shell .tk-page .input-bordered,
+.tk-shell .tk-page .select-bordered,
+.tk-shell .tk-page .textarea-bordered {
+  @apply border-base-content/15 bg-base-100;
+}
