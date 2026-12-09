@@ -15,7 +15,8 @@ import banner3 from "/banner-3.jpeg";
 const slides = [banner1, banner2, banner3];
 
 /* ---------- Hero background ----------
-   "shader"  live WebGL filigree, recoloured from the theme accent (default)
+   "shader"  live WebGL background (default): accent filigree for most themes,
+             and the neon "curiouslyminded" effect on the cyberpunk theme
    "aurora"  pure CSS blurred blobs, also theme-aware and lighter on the GPU
    "video"   the 10s /hero.mp4 loop (falls back to the photo slider)
 

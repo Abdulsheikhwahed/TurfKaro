@@ -3,10 +3,14 @@ import { useEffect, useRef } from "react";
 /**
  * Theme-aware WebGL hero.
  *
- * A domain-warped filament field (complex squaring folded through sine/cos,
- * the same family of trick as Dillon's "Learning webgl" pen) rendered live on
- * the GPU. Instead of fixed colours it paints with the site's own theme:
- * the accent token is resolved from CSS, so every daisyUI theme recolours it.
+ * Two fragment programs, picked by the active daisyUI theme:
+ *
+ *  - default: a domain-warped filament field (complex squaring folded through
+ *    sine/cos, inspired by Dillon's "Learning webgl" pen). It paints with the
+ *    theme's own accent token, so every theme recolours it.
+ *
+ *  - cyberpunk: the neon waterfall from "#curiouslyminded 1" by Eliza SJ &
+ *    ilithya (MIT, see THIRD_PARTY_NOTICES.md), kept close to the original.
  *
  * Details:
  *  - Colours re-read when <html data-theme> changes (MutationObserver).
@@ -24,7 +28,7 @@ void main() {
 }
 `;
 
-const FRAG = `
+const FRAG_FILIGREE = `
 precision highp float;
 
 uniform vec2 uRes;
@@ -76,6 +80,83 @@ void main() {
 }
 `;
 
+/*
+ * Cyberpunk hero.
+ *
+ * Adapted from "#curiouslyminded — 1_LiveShaderCodingSession" by Eliza SJ
+ * (elizasj.com) and ilithya (ilithya.rocks), from CodePen:
+ * https://codepen.io/ilithya/pen/KKgazXp
+ *
+ * Copyright (c) 2026 ilithya — MIT Licence, reproduced in full in
+ * client/user/THIRD_PARTY_NOTICES.md. Uniform names shortened (uRes/uTime) to
+ * match this component; the maths and palette are otherwise unchanged.
+ */
+const FRAG_CYBERPUNK = `
+precision highp float;
+
+#define PI 3.14159265359
+
+uniform vec2 uRes;
+uniform float uTime;
+
+// Palette function by Inigo Quilez - iquilezles.org
+vec3 palette(float t, vec3 brightness, vec3 contrast, vec3 osc, vec3 phase) {
+  return brightness + contrast * cos(6.28318 * (osc * t + phase));
+}
+
+float circleDF(vec2 uv) {
+  vec2 centerPt = vec2(0.5) - uv;
+  return length(centerPt);
+}
+
+void main() {
+  vec2 uv = (gl_FragCoord.xy - uRes * 0.5) / uRes.yy + 0.5;
+
+  vec3 color = vec3(0.0);
+  vec3 yellow = vec3(1.0, 1.0, 0.0);
+  vec3 pink = vec3(1.0, 0.41, 0.78);
+
+  float amount = 12.0;
+  float slantR = uv.x + uv.y;
+  float slantL = uv.x - uv.y;
+
+  float tau = PI * 2.0; // One turn
+  tau += sin(uTime) * 2.0;
+
+  slantR += tau * 0.05;
+
+  float wave = sin(slantR * tau) * cos(slantL * tau);
+  float waves2 = sin(slantR / tau) * PI + cos(slantL * tau) + cos(slantR * tau) * sin(slantL / tau) * PI;
+
+  vec3 grid = vec3(
+    fract(slantR * amount) + wave *
+    fract(slantL * amount)
+  );
+
+  vec3 gradient = mix(pink, yellow, grid);
+  color += gradient;
+
+  float circle = smoothstep(
+    0.025,
+    0.1,
+    circleDF(fract(uv * amount * 0.75 + waves2))
+  );
+
+  vec3 dots = vec3(circle);
+  color /= max(dots, vec3(0.001));
+
+  vec3 cPalette = palette(
+    0.5,
+    color + vec3(0.0, 0.05, 0.5) * sin(slantL + uTime) * 0.5, // brightness
+    vec3(0.0), // contrast
+    vec3(0.5), // osc
+    vec3(0.5, 0.5, 1.0) // phase
+  );
+
+  gl_FragColor = vec4(cPalette, 1.0);
+}
+`;
+
 const MAX_FPS = 30;
 const MAX_DPR = 1.5;
 
@@ -91,10 +172,10 @@ const compile = (gl, type, source) => {
   return shader;
 };
 
-const buildProgram = (gl) => {
+const buildProgram = (gl, fragmentSource) => {
   const program = gl.createProgram();
   const vs = compile(gl, gl.VERTEX_SHADER, VERT);
-  const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+  const fs = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
   gl.attachShader(program, vs);
   gl.attachShader(program, fs);
   gl.linkProgram(program);
@@ -107,6 +188,9 @@ const buildProgram = (gl) => {
   }
   return program;
 };
+
+const isCyberpunk = () =>
+  (document.documentElement.getAttribute("data-theme") || "dark") === "cyberpunk";
 
 const HeroShader = ({ className = "", onReady }) => {
   const canvasRef = useRef(null);
@@ -137,17 +221,9 @@ const HeroShader = ({ className = "", onReady }) => {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let program;
-    try {
-      program = buildProgram(gl);
-    } catch (error) {
-      console.warn("[HeroShader] WebGL setup failed:", error.message);
-      canvas.dataset.tkShader = "error";
-      canvas.style.display = "none";
-      return undefined;
-    }
-
-    gl.useProgram(program);
+    let program = null;
+    let uniforms = {};
+    let activeSource = null;
 
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -156,17 +232,6 @@ const HeroShader = ({ className = "", onReady }) => {
       new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
       gl.STATIC_DRAW,
     );
-    const position = gl.getAttribLocation(program, "aPos");
-    gl.enableVertexAttribArray(position);
-    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-
-    const u = {
-      res: gl.getUniformLocation(program, "uRes"),
-      time: gl.getUniformLocation(program, "uTime"),
-      deep: gl.getUniformLocation(program, "uDeep"),
-      accent: gl.getUniformLocation(program, "uAccent"),
-      light: gl.getUniformLocation(program, "uLight"),
-    };
 
     // Hidden probe + 1x1 canvas turn the theme's CSS colour (hex or oklch)
     // into concrete RGB values the shader can use.
@@ -199,7 +264,7 @@ const HeroShader = ({ className = "", onReady }) => {
     let started = false;
 
     const draw = () => {
-      gl.uniform1f(u.time, clampedTime);
+      gl.uniform1f(uniforms.time, clampedTime);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
 
@@ -215,21 +280,51 @@ const HeroShader = ({ className = "", onReady }) => {
         canvas.height = pixelHeight;
         gl.viewport(0, 0, pixelWidth, pixelHeight);
       }
-      gl.uniform2f(u.res, pixelWidth, pixelHeight);
+      gl.uniform2f(uniforms.res, pixelWidth, pixelHeight);
     };
 
     const applyTheme = () => {
-      const [r, g, b] = readAccent();
-      // Deep backdrop: near-black with just a trace of the accent hue.
-      gl.uniform3f(u.deep, r * 0.06 + 0.016, g * 0.06 + 0.024, b * 0.06 + 0.038);
-      gl.uniform3f(u.accent, r, g, b);
-      // Highlights cool towards white so the filaments glow instead of clipping.
-      gl.uniform3f(
-        u.light,
-        r + (0.86 - r) * 0.62,
-        g + (0.95 - g) * 0.62,
-        b + (1.0 - b) * 0.62,
-      );
+      const cyber = isCyberpunk();
+      const source = cyber ? FRAG_CYBERPUNK : FRAG_FILIGREE;
+
+      if (source !== activeSource) {
+        try {
+          const next = buildProgram(gl, source);
+          gl.useProgram(next);
+          const position = gl.getAttribLocation(next, "aPos");
+          gl.enableVertexAttribArray(position);
+          gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+          if (program) gl.deleteProgram(program);
+          program = next;
+          activeSource = source;
+          uniforms = {
+            res: gl.getUniformLocation(next, "uRes"),
+            time: gl.getUniformLocation(next, "uTime"),
+            deep: gl.getUniformLocation(next, "uDeep"),
+            accent: gl.getUniformLocation(next, "uAccent"),
+            light: gl.getUniformLocation(next, "uLight"),
+          };
+          resize();
+        } catch (error) {
+          console.warn("[HeroShader] theme shader failed:", error.message);
+          // Keep whatever was on screen rather than blanking the hero.
+        }
+      }
+
+      if (!cyber) {
+        const [r, g, b] = readAccent();
+        // Deep backdrop: near-black with just a trace of the accent hue.
+        gl.uniform3f(uniforms.deep, r * 0.06 + 0.016, g * 0.06 + 0.024, b * 0.06 + 0.038);
+        gl.uniform3f(uniforms.accent, r, g, b);
+        // Highlights cool towards white so the filaments glow instead of clipping.
+        gl.uniform3f(
+          uniforms.light,
+          r + (0.86 - r) * 0.62,
+          g + (0.95 - g) * 0.62,
+          b + (1.0 - b) * 0.62,
+        );
+      }
+
       if (!running) draw();
     };
 
@@ -262,9 +357,20 @@ const HeroShader = ({ className = "", onReady }) => {
     };
 
     // First paint happens before we tell the caller to drop the fallback.
-    resize();
-    applyTheme();
-    draw();
+    try {
+      applyTheme();
+      resize();
+      draw();
+    } catch (error) {
+      console.warn("[HeroShader] WebGL setup failed:", error.message);
+      canvas.dataset.tkShader = "error";
+      canvas.style.display = "none";
+      probe.remove();
+      gl.deleteBuffer(buffer);
+      if (program) gl.deleteProgram(program);
+      return undefined;
+    }
+
     canvas.dataset.tkShader = reduceMotion ? "static" : "running";
     if (!started) {
       started = true;
@@ -318,7 +424,7 @@ const HeroShader = ({ className = "", onReady }) => {
       intersectionObserver?.disconnect();
       probe.remove();
       gl.deleteBuffer(buffer);
-      gl.deleteProgram(program);
+      if (program) gl.deleteProgram(program);
       // Do not call WEBGL_lose_context here: React StrictMode remounts the
       // effect against the same canvas, and a lost context cannot be reused.
     };
