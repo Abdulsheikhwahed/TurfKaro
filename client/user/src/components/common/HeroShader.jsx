@@ -12,6 +12,9 @@ import { useEffect, useRef } from "react";
  *  - cyberpunk: the neon waterfall from "#curiouslyminded 1" by Eliza SJ &
  *    ilithya (MIT, see THIRD_PARTY_NOTICES.md), kept close to the original.
  *
+ *  - lofi: the sepia coffee swirls from "Maybe Coffee" by Matthias Hurrle
+ *    (MIT, see THIRD_PARTY_NOTICES.md), ported from WebGL2.
+ *
  * Details:
  *  - Colours re-read when <html data-theme> changes (MutationObserver).
  *  - Draw rate capped, pixel ratio capped, paused while off-screen/hidden.
@@ -157,6 +160,87 @@ void main() {
 }
 `;
 
+/*
+ * Lo-fi hero.
+ *
+ * Adapted from "Maybe Coffee" by Matthias Hurrle (@atzedent):
+ * https://codepen.io/atzedent/pen/vYrbzXL
+ * MIT licence — reproduced in client/user/THIRD_PARTY_NOTICES.md.
+ * Ported from GLSL ES 3.00 to ES 1.00 (WebGL1): gl_FragColor instead of a
+ * declared output, short uniform names, and an int loop counter. Maths and
+ * the sepia palette are unchanged.
+ */
+const FRAG_LOFI = `
+precision highp float;
+
+uniform vec2 uRes;
+uniform float uTime;
+
+#define T 0.112358 + uTime
+
+float rnd(vec2 p) {
+  return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453123);
+}
+
+float noise(vec2 p) {
+  vec2 f = fract(p);
+  vec2 i = floor(p);
+  float a = rnd(i);
+  float b = rnd(i + vec2(1.0, 0.0));
+  float c = rnd(i + vec2(0.0, 1.0));
+  float d = rnd(i + vec2(1.0, 1.0));
+
+  vec2 u = f * f * (3.0 - 2.0 * f);
+
+  return mix(a, b, u.x) +
+    (c - a) * u.y * (1.0 - u.x) +
+    (d - b) * u.y * u.x;
+}
+
+void main() {
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes.xy) / min(uRes.x, uRes.y);
+
+  float t = T * 0.1;
+  vec3 col = vec3(0.0);
+  vec2 p = vec2(0.0);
+  p.x = noise(uv + vec2(0.0, 1.0));
+  p.y = noise(uv + vec2(1.0, 0.0));
+
+  p = 8.0 * (
+    vec2(sin(t), -cos(t)) * 0.15 - p
+  );
+
+  float s = 0.35;
+
+  for (int i = 0; i < 6; i++) {
+    float fi = float(i);
+    p.x += s * sin(2.0 * t - fi * 1.5 * p.y) + t;
+    p.y += s * cos(2.0 * t + fi * 1.5 * p.x) - t;
+  }
+
+  col += sin(t + p.x + p.y);
+  col = pow(smoothstep(vec3(0.0), vec3(1.0), col), vec3(0.4));
+  col = mix(vec3(0.7, 0.6, 0.4) * col, col, col);
+
+  float stp = 2.0;
+  float prog = T * 0.2;
+  float anim = floor(mod(prog - 0.5, stp));
+
+  if (anim == 0.0) {
+    prog -= length(uv) * 0.2;
+  } else {
+    prog -= min(abs(uv.x), abs(uv.y)) * 0.2;
+  }
+
+  float scene = floor(mod(prog, stp));
+  if (scene == 0.0) {
+    col = 1.0 - col;
+  }
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
 const MAX_FPS = 30;
 const MAX_DPR = 1.5;
 
@@ -189,8 +273,8 @@ const buildProgram = (gl, fragmentSource) => {
   return program;
 };
 
-const isCyberpunk = () =>
-  (document.documentElement.getAttribute("data-theme") || "dark") === "cyberpunk";
+const currentTheme = () =>
+  document.documentElement.getAttribute("data-theme") || "dark";
 
 const HeroShader = ({ className = "", onReady }) => {
   const canvasRef = useRef(null);
@@ -284,8 +368,10 @@ const HeroShader = ({ className = "", onReady }) => {
     };
 
     const applyTheme = () => {
-      const cyber = isCyberpunk();
-      const source = cyber ? FRAG_CYBERPUNK : FRAG_FILIGREE;
+      const theme = currentTheme();
+      const cyber = theme === "cyberpunk";
+      const lofi = theme === "lofi";
+      const source = cyber ? FRAG_CYBERPUNK : lofi ? FRAG_LOFI : FRAG_FILIGREE;
 
       if (source !== activeSource) {
         try {
@@ -311,7 +397,7 @@ const HeroShader = ({ className = "", onReady }) => {
         }
       }
 
-      if (!cyber) {
+      if (!cyber && !lofi) {
         const [r, g, b] = readAccent();
         // Deep backdrop: near-black with just a trace of the accent hue.
         gl.uniform3f(uniforms.deep, r * 0.06 + 0.016, g * 0.06 + 0.024, b * 0.06 + 0.038);
