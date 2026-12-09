@@ -2,16 +2,20 @@ import { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Moon, Sun } from "lucide-react";
 import { setTheme } from "../../redux/slices/themeSlice";
-import { isDarkTheme } from "../../theme/themes";
+import { THEMES, isDarkTheme } from "../../theme/themes";
 
 const ThemeSwitcher = () => {
-  const theme = useSelector((state) => state.theme.current);
+  const stored = useSelector((state) => state.theme.current);
   const dispatch = useDispatch();
+
+  // A theme may have been removed since it was persisted; fall back cleanly.
+  const theme = THEMES.includes(stored) ? stored : "light";
   const isDark = isDarkTheme(theme);
 
   useEffect(() => {
+    if (theme !== stored) dispatch(setTheme(theme));
     document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
+  }, [theme, stored, dispatch]);
 
   const toggleTheme = () => {
     dispatch(setTheme(isDark ? "light" : "dark"));

@@ -1,37 +1,29 @@
-// Every built-in theme that ships with daisyUI 4.
-// Keep this list in sync with the `daisyui.themes` array in tailwind.config.js.
+// Built-in daisyUI 4 themes enabled for TurfKaro.
+// Keep this list in sync with the `daisyui.themes` array in tailwind.config.js
+// and with the pre-paint allow-list in index.html.
 export const THEMES = [
   "light",
   "dark",
-  "cupcake",
   "bumblebee",
-  "emerald",
-  "corporate",
   "synthwave",
   "retro",
   "cyberpunk",
   "valentine",
   "halloween",
   "garden",
-  "forest",
   "aqua",
   "lofi",
-  "pastel",
   "fantasy",
   "wireframe",
   "black",
   "luxury",
-  "dracula",
-  "cmyk",
   "autumn",
-  "business",
   "acid",
   "lemonade",
   "night",
   "coffee",
   "winter",
   "dim",
-  "nord",
   "sunset",
 ];
 
@@ -40,12 +32,9 @@ export const DARK_THEMES = new Set([
   "dark",
   "synthwave",
   "halloween",
-  "forest",
   "aqua",
   "black",
   "luxury",
-  "dracula",
-  "business",
   "night",
   "coffee",
   "dim",
@@ -53,7 +42,6 @@ export const DARK_THEMES = new Set([
 ]);
 
 const LABELS = {
-  cmyk: "CMYK",
   garden: "Red Oak",
   lofi: "Lo-Fi",
 };

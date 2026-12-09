@@ -9,9 +9,16 @@
     <script>
       // Apply the saved theme before first paint to avoid a flash.
       // TurfKaro now defaults to the dark-green / lime theme.
+      // Keep this allow-list in sync with src/theme/themes.js.
       (function () {
         var DEFAULT_THEME = "dark";
         var MIGRATION_KEY = "tk-theme-default-v2";
+        var ALLOWED = [
+          "light", "dark", "bumblebee", "synthwave", "retro", "cyberpunk",
+          "valentine", "halloween", "garden", "aqua", "lofi", "fantasy",
+          "wireframe", "black", "luxury", "autumn", "acid", "lemonade",
+          "night", "coffee", "winter", "dim", "sunset",
+        ];
         var theme = DEFAULT_THEME;
         try {
           var raw = localStorage.getItem("persist:root");
@@ -35,7 +42,7 @@
           var slice = saved && saved.theme;
           var stored =
             typeof slice === "string" ? JSON.parse(slice).current : slice && slice.current;
-          if (stored) theme = stored;
+          if (ALLOWED.indexOf(stored) !== -1) theme = stored;
         } catch (e) {
           theme = DEFAULT_THEME;
         }

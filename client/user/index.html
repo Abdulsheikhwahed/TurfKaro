@@ -7,7 +7,14 @@
     <title>TurfKaro</title>
     <script>
       // Apply the saved theme before first paint to avoid a flash.
+      // Keep this allow-list in sync with src/theme/themes.js.
       (function () {
+        var ALLOWED = [
+          "light", "dark", "bumblebee", "synthwave", "retro", "cyberpunk",
+          "valentine", "halloween", "garden", "aqua", "lofi", "fantasy",
+          "wireframe", "black", "luxury", "autumn", "acid", "lemonade",
+          "night", "coffee", "winter", "dim", "sunset",
+        ];
         try {
           var raw = localStorage.getItem("persist:user");
           var saved = raw ? JSON.parse(raw) : null;
@@ -16,7 +23,8 @@
             typeof slice === "string"
               ? JSON.parse(slice).current
               : slice && slice.current;
-          document.documentElement.setAttribute("data-theme", theme || "light");
+          if (ALLOWED.indexOf(theme) === -1) theme = "light";
+          document.documentElement.setAttribute("data-theme", theme);
         } catch (e) {
           document.documentElement.setAttribute("data-theme", "light");
         }
