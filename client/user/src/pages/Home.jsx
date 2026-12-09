@@ -5,6 +5,7 @@ import { ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
 import Footer from "../components/layout/Footer";
 import TurfExplorer from "../components/turf/TurfExplorer";
 import ScrollBackground from "../components/common/ScrollBackground";
+import HeroShader from "../components/common/HeroShader";
 import "../styles/hero-aurora.css";
 
 import banner1 from "/banner-1.png";
@@ -13,14 +14,14 @@ import banner3 from "/banner-3.jpeg";
 
 const slides = [banner1, banner2, banner3];
 
-/* ---------- Hero video (optional) ----------
-   1. Put your video in client/user/public/ (for example hero.mp4).
-   2. Write its name below. Leave it empty ("") to keep the photo slider.
-   A WebM copy is optional: it is smaller in some browsers. The first photo is
-   shown while the video loads and for people who turned on "reduce motion". */
-// Which hero background to use: "aurora" (CSS, theme-aware) or "video".
-// Flip to "video" to go back to /hero.mp4 without touching anything else.
-const HERO_BACKGROUND = "aurora";
+/* ---------- Hero background ----------
+   "shader"  live WebGL filigree, recoloured from the theme accent (default)
+   "aurora"  pure CSS blurred blobs, also theme-aware and lighter on the GPU
+   "video"   the 10s /hero.mp4 loop (falls back to the photo slider)
+
+   Whichever you pick, the CSS aurora is shown until the shader is ready and
+   stays as the fallback if WebGL is unavailable. */
+const HERO_BACKGROUND = "shader";
 
 const HERO_VIDEO_MP4 = "/hero.mp4"; // 10-second loop, 720p, ~0.76 MB
 const HERO_VIDEO_WEBM = ""; // optional smaller WebM copy
@@ -53,17 +54,19 @@ const Home = () => {
   const [current, setCurrent] = useState(0);
   const [turfTab, setTurfTab] = useState("featured");
   const [videoFailed, setVideoFailed] = useState(false);
+  const [shaderReady, setShaderReady] = useState(false);
 
+  const isShader = HERO_BACKGROUND === "shader";
   const isAurora = HERO_BACKGROUND === "aurora";
   const reduceMotion =
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const useVideo =
-    !isAurora &&
+    HERO_BACKGROUND === "video" &&
     Boolean(HERO_VIDEO_MP4 || HERO_VIDEO_WEBM) &&
     !videoFailed &&
     !reduceMotion;
-  const showSlides = !isAurora && !useVideo;
+  const showSlides = HERO_BACKGROUND === "video" && !useVideo;
 
   // Cycle the photo slider only when it is the active background.
   useEffect(() => {
@@ -88,7 +91,21 @@ const Home = () => {
             @media (prefers-reduced-motion: reduce) { .tk-kenburns { animation: none; } }
           `}</style>
 
-          {isAurora ? (
+          {isShader ? (
+            <>
+              {!shaderReady && (
+                <div className="tk-aurora" aria-hidden="true">
+                  <span className="tk-aurora__blob tk-aurora__blob--1" />
+                  <span className="tk-aurora__blob tk-aurora__blob--2" />
+                  <span className="tk-aurora__blob tk-aurora__blob--3" />
+                </div>
+              )}
+              <HeroShader
+                className="absolute inset-0 -z-20 h-full w-full"
+                onReady={() => setShaderReady(true)}
+              />
+            </>
+          ) : isAurora ? (
             <div className="tk-aurora" aria-hidden="true">
               <span className="tk-aurora__blob tk-aurora__blob--1" />
               <span className="tk-aurora__blob tk-aurora__blob--2" />
