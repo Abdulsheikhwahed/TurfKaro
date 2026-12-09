@@ -54,6 +54,7 @@ export const DARK_THEMES = new Set([
 
 const LABELS = {
   cmyk: "CMYK",
+  garden: "Red Oak",
   lofi: "Lo-Fi",
 };
 

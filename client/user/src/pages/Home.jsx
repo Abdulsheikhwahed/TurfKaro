@@ -16,7 +16,7 @@ const slides = [banner1, banner2, banner3];
 
 /* ---------- Hero background ----------
    "shader"  live WebGL background (default): accent filigree for most themes,
-             with special effects for cyberpunk and lofi
+             with special effects for cyberpunk, lofi and Red Oak (garden)
    "aurora"  pure CSS blurred blobs, also theme-aware and lighter on the GPU
    "video"   the 10s /hero.mp4 loop (falls back to the photo slider)
 

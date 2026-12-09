@@ -15,6 +15,9 @@ import { useEffect, useRef } from "react";
  *  - lofi: the sepia coffee swirls from "Maybe Coffee" by Matthias Hurrle
  *    (MIT, see THIRD_PARTY_NOTICES.md), ported from WebGL2.
  *
+ *  - garden ("Red Oak"): the wood grain from "Red Oak" by Darryl Huffman
+ *    (MIT, see THIRD_PARTY_NOTICES.md), painted in the theme accent.
+ *
  * Details:
  *  - Colours re-read when <html data-theme> changes (MutationObserver).
  *  - Draw rate capped, pixel ratio capped, paused while off-screen/hidden.
@@ -241,6 +244,71 @@ void main() {
 }
 `;
 
+/*
+ * Red Oak hero (the `garden` theme, shown in the picker as "Red Oak").
+ *
+ * Adapted from "Red Oak" by Darryl Huffman:
+ * https://codepen.io/darrylhuffman/pen/OjjPBN
+ * MIT licence — reproduced in client/user/THIRD_PARTY_NOTICES.md.
+ * The wood grain maths is unchanged; the fixed red base is replaced by the
+ * theme accent (uAccent), and u_time follows the original 0.1x clock.
+ */
+const FRAG_RED_OAK = `
+precision highp float;
+
+uniform vec2 uRes;
+uniform float uTime;
+uniform vec3 uAccent;
+
+float random(vec2 st) {
+  return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
+}
+
+// Value noise by Inigo Quilez - iq/2013
+// https://www.shadertoy.com/view/lsf3WH
+float noise(vec2 st) {
+  vec2 i = floor(st);
+  vec2 f = fract(st);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(random(i + vec2(0.0, 0.0)), random(i + vec2(1.0, 0.0)), u.x),
+    mix(random(i + vec2(0.0, 1.0)), random(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
+mat2 rotate2d(float angle) {
+  return mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
+}
+
+float lines(vec2 pos, float b) {
+  float scale = 15.0;
+  pos *= scale;
+  return smoothstep(0.0, 0.5 + b * 0.5, abs((sin(pos.x * 6.5) + b * 2.0)) * 0.5);
+}
+
+void main() {
+  vec2 st = gl_FragCoord.xy / uRes.xy;
+  st.y *= uRes.y / uRes.x;
+
+  vec2 pos = st.yx * vec2(2.25, 3.75);
+
+  float pattern = pos.x;
+
+  // Original runs its clock at 0.1 units per second.
+  float t = uTime * 0.1;
+  pos = rotate2d(noise(pos + (t / 10.0))) * pos + (t / 2.0);
+
+  pattern = lines(pos, 0.5);
+
+  if (pattern >= 0.5) {
+    pattern = pattern + 0.5;
+  }
+
+  gl_FragColor = vec4(uAccent - pattern, 1.0);
+}
+`;
+
 const MAX_FPS = 30;
 const MAX_DPR = 1.5;
 
@@ -371,7 +439,14 @@ const HeroShader = ({ className = "", onReady }) => {
       const theme = currentTheme();
       const cyber = theme === "cyberpunk";
       const lofi = theme === "lofi";
-      const source = cyber ? FRAG_CYBERPUNK : lofi ? FRAG_LOFI : FRAG_FILIGREE;
+      const redOak = theme === "garden";
+      const source = cyber
+        ? FRAG_CYBERPUNK
+        : lofi
+          ? FRAG_LOFI
+          : redOak
+            ? FRAG_RED_OAK
+            : FRAG_FILIGREE;
 
       if (source !== activeSource) {
         try {
