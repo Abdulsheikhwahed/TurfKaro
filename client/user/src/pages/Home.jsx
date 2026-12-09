@@ -5,6 +5,7 @@ import { ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
 import Footer from "../components/layout/Footer";
 import TurfExplorer from "../components/turf/TurfExplorer";
 import ScrollBackground from "../components/common/ScrollBackground";
+import "../styles/hero-aurora.css";
 
 import banner1 from "/banner-1.png";
 import banner2 from "/banner-2.jpeg";
@@ -17,7 +18,11 @@ const slides = [banner1, banner2, banner3];
    2. Write its name below. Leave it empty ("") to keep the photo slider.
    A WebM copy is optional: it is smaller in some browsers. The first photo is
    shown while the video loads and for people who turned on "reduce motion". */
-const HERO_VIDEO_MP4 = "/hero.mp4"; // 10-second loop, 720p, ~1.3 MB
+// Which hero background to use: "aurora" (CSS, theme-aware) or "video".
+// Flip to "video" to go back to /hero.mp4 without touching anything else.
+const HERO_BACKGROUND = "aurora";
+
+const HERO_VIDEO_MP4 = "/hero.mp4"; // 10-second loop, 720p, ~0.76 MB
 const HERO_VIDEO_WEBM = ""; // optional smaller WebM copy
 const HERO_POSTER = banner1;
 
@@ -49,18 +54,23 @@ const Home = () => {
   const [turfTab, setTurfTab] = useState("featured");
   const [videoFailed, setVideoFailed] = useState(false);
 
+  const isAurora = HERO_BACKGROUND === "aurora";
   const reduceMotion =
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const useVideo =
-    Boolean(HERO_VIDEO_MP4 || HERO_VIDEO_WEBM) && !videoFailed && !reduceMotion;
+    !isAurora &&
+    Boolean(HERO_VIDEO_MP4 || HERO_VIDEO_WEBM) &&
+    !videoFailed &&
+    !reduceMotion;
+  const showSlides = !isAurora && !useVideo;
 
-  // Change the banner every 5 seconds (only when no video is playing)
+  // Cycle the photo slider only when it is the active background.
   useEffect(() => {
-    if (useVideo) return undefined;
+    if (!showSlides) return undefined;
     const id = setInterval(() => setCurrent((i) => (i + 1) % slides.length), 5000);
     return () => clearInterval(id);
-  }, [useVideo]);
+  }, [showSlides]);
 
   const go = (i) => setCurrent((i + slides.length) % slides.length);
 
@@ -78,7 +88,13 @@ const Home = () => {
             @media (prefers-reduced-motion: reduce) { .tk-kenburns { animation: none; } }
           `}</style>
 
-          {useVideo ? (
+          {isAurora ? (
+            <div className="tk-aurora" aria-hidden="true">
+              <span className="tk-aurora__blob tk-aurora__blob--1" />
+              <span className="tk-aurora__blob tk-aurora__blob--2" />
+              <span className="tk-aurora__blob tk-aurora__blob--3" />
+            </div>
+          ) : useVideo ? (
             <video
               className="absolute inset-0 -z-20 h-full w-full object-cover"
               autoPlay
@@ -146,7 +162,7 @@ const Home = () => {
             </div>
           </div>
 
-          {!useVideo && (
+          {showSlides && (
             <div className="absolute bottom-6 right-6 flex items-center gap-3 md:bottom-8 md:right-10">
               <button
                 onClick={() => go(current - 1)}
