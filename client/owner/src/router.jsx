@@ -16,6 +16,7 @@ import {
   OwnerReviews,
   OwnerBookings,
   BlockSlots,
+  ProtectedRoute,
 } from "@components/owner";
 
 //  all the components that are used in the admin dashboard
@@ -29,8 +30,6 @@ import {
   AllTurf,
   TransactionSection,
 } from "@components/admin";
-import ProtectedRoute from "@components/ProtectedRoute/ProtectedRoute";
-
 // 404 page
 
 import { NotFound } from "@components/common";
