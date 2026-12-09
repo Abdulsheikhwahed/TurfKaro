@@ -12,6 +12,15 @@ import banner3 from "/banner-3.jpeg";
 
 const slides = [banner1, banner2, banner3];
 
+/* ---------- Hero video (optional) ----------
+   1. Put your video in client/user/public/ (for example hero.mp4).
+   2. Write its name below. Leave it empty ("") to keep the photo slider.
+   A WebM copy is optional: it is smaller in some browsers. The first photo is
+   shown while the video loads and for people who turned on "reduce motion". */
+const HERO_VIDEO_MP4 = "/hero.mp4"; // 10-second loop, 720p, ~1.3 MB
+const HERO_VIDEO_WEBM = ""; // optional smaller WebM copy
+const HERO_POSTER = banner1;
+
 const TURF_TABS = [
   { id: "featured", label: "Featured" },
   { id: "top-rated", label: "Top Rated" },
@@ -38,12 +47,20 @@ const Home = () => {
   const turfCount = useSelector((state) => state.turf.turfs.length);
   const [current, setCurrent] = useState(0);
   const [turfTab, setTurfTab] = useState("featured");
+  const [videoFailed, setVideoFailed] = useState(false);
 
-  // Change the banner every 5 seconds
+  const reduceMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const useVideo =
+    Boolean(HERO_VIDEO_MP4 || HERO_VIDEO_WEBM) && !videoFailed && !reduceMotion;
+
+  // Change the banner every 5 seconds (only when no video is playing)
   useEffect(() => {
+    if (useVideo) return undefined;
     const id = setInterval(() => setCurrent((i) => (i + 1) % slides.length), 5000);
     return () => clearInterval(id);
-  }, []);
+  }, [useVideo]);
 
   const go = (i) => setCurrent((i + slides.length) % slides.length);
 
@@ -55,17 +72,40 @@ const Home = () => {
       {/* Hero */}
       <section className="mx-auto max-w-7xl px-4 pt-2 sm:px-6">
         <div className="relative isolate flex min-h-[520px] items-center overflow-hidden rounded-[2rem] border border-tk-border bg-[#070A0E]">
-          {slides.map((src, i) => (
-            <img
-              key={src}
-              src={src}
-              alt=""
+          <style>{`
+            @keyframes tk-kenburns { from { transform: scale(1); } to { transform: scale(1.12); } }
+            .tk-kenburns { animation: tk-kenburns 8s ease-out forwards; }
+            @media (prefers-reduced-motion: reduce) { .tk-kenburns { animation: none; } }
+          `}</style>
+
+          {useVideo ? (
+            <video
+              className="absolute inset-0 -z-20 h-full w-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              poster={HERO_POSTER}
               aria-hidden="true"
-              className={`absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-1000 ${
-                i === current ? "opacity-100" : "opacity-0"
-              }`}
-            />
-          ))}
+              onError={() => setVideoFailed(true)}
+            >
+              {HERO_VIDEO_WEBM && <source src={HERO_VIDEO_WEBM} type="video/webm" />}
+              {HERO_VIDEO_MP4 && <source src={HERO_VIDEO_MP4} type="video/mp4" />}
+            </video>
+          ) : (
+            slides.map((src, i) => (
+              <img
+                key={src}
+                src={src}
+                alt=""
+                aria-hidden="true"
+                className={`absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-1000 ${
+                  i === current ? "tk-kenburns opacity-100" : "opacity-0"
+                }`}
+              />
+            ))
+          )}
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#070A0E] via-[#070A0E]/85 to-[#070A0E]/20" />
           <div
             className="absolute inset-0 -z-10"
@@ -106,34 +146,36 @@ const Home = () => {
             </div>
           </div>
 
-          <div className="absolute bottom-6 right-6 flex items-center gap-3 md:bottom-8 md:right-10">
-            <button
-              onClick={() => go(current - 1)}
-              aria-label="Previous banner"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur hover:bg-white/20"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <div className="flex items-center gap-1.5">
-              {slides.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setCurrent(i)}
-                  aria-label={`Show banner ${i + 1}`}
-                  className={`h-1.5 rounded-full transition-all ${
-                    i === current ? "w-6 bg-tk-accent" : "w-1.5 bg-white/40"
-                  }`}
-                />
-              ))}
+          {!useVideo && (
+            <div className="absolute bottom-6 right-6 flex items-center gap-3 md:bottom-8 md:right-10">
+              <button
+                onClick={() => go(current - 1)}
+                aria-label="Previous banner"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur hover:bg-white/20"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <div className="flex items-center gap-1.5">
+                {slides.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setCurrent(i)}
+                    aria-label={`Show banner ${i + 1}`}
+                    className={`h-1.5 rounded-full transition-all ${
+                      i === current ? "w-6 bg-tk-accent" : "w-1.5 bg-white/40"
+                    }`}
+                  />
+                ))}
+              </div>
+              <button
+                onClick={() => go(current + 1)}
+                aria-label="Next banner"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur hover:bg-white/20"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
             </div>
-            <button
-              onClick={() => go(current + 1)}
-              aria-label="Next banner"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur hover:bg-white/20"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
+          )}
         </div>
       </section>
 
