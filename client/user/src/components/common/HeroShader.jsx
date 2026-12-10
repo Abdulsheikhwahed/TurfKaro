@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 /**
  * Theme-aware WebGL hero.
  *
- * Two fragment programs, picked by the active daisyUI theme:
+ * Five fragment programs, picked by the active daisyUI theme:
  *
  *  - default: a domain-warped filament field (complex squaring folded through
  *    sine/cos, inspired by Dillon's "Learning webgl" pen). It paints with the
@@ -17,6 +17,9 @@ import { useEffect, useRef } from "react";
  *
  *  - garden ("Red Oak"): the wood grain from "Red Oak" by Darryl Huffman
  *    (MIT, see THIRD_PARTY_NOTICES.md), painted in the theme accent.
+ *
+ *  - synthwave: the "tri noise soup" distortion field by Liam Egan
+ *    (MIT, see THIRD_PARTY_NOTICES.md), kept faithful to the pen.
  *
  * Details:
  *  - Colours re-read when <html data-theme> changes (MutationObserver).
@@ -309,6 +312,98 @@ void main() {
 }
 `;
 
+/*
+ * Synthwave hero.
+ *
+ * Adapted from "GLSL: Tri Noise Soup" by Liam Egan:
+ * https://codepen.io/shubniggurath/pen/gvvVvY
+ * MIT licence — reproduced in client/user/THIRD_PARTY_NOTICES.md.
+ *
+ * Layered "tri-noise" (overlapping triangle waves) folded through a
+ * distortion matrix. Triangle-noise idea: Nimitz (Stormoid); full
+ * implementation: Gary "Shane" Warne. Thanks also to Inigo Quilez and
+ * Patricio Gonzalez Vivo. Maths unchanged; the local named `colour` in the
+ * original was renamed to avoid shadowing its own function, and the clock is
+ * matched to the pen (0.05 per frame at 60fps, scaled by 0.1).
+ */
+const FRAG_SYNTHWAVE = `
+precision highp float;
+
+uniform vec2 uRes;
+uniform float uTime;
+
+const mat2 m2 = mat2(0.75, 1.2990381, -1.2990381, 0.75);
+
+float triSmooth(float x) {
+  return 0.25 + 0.25 * cos(x * 6.2831853);
+}
+
+float triSmoothNoise2D(vec2 p, float seed) {
+  float t = seed * 0.3333;
+  float t1 = seed * 0.15;
+
+  float n = triSmooth(p.x + triSmooth(p.y * 0.5 + t))
+          + triSmooth(p.y + triSmooth(p.x * 0.5 - t1));
+  p *= m2;
+  n += (triSmooth(p.x + triSmooth(p.y * 0.5 + t))
+      + triSmooth(p.y + triSmooth(p.x * 0.5 - t1))) * 0.7071;
+  p *= m2;
+  n += (triSmooth(p.x + triSmooth(p.y * 0.5 + t))
+      + triSmooth(p.y + triSmooth(p.x * 0.5 - t1))) * 0.5;
+
+  return n / 2.2071 * 0.5 + 0.5;
+}
+
+float pattern(vec2 uv, float seed, float t, inout vec2 q, inout vec2 r) {
+  q = vec2(
+    triSmoothNoise2D(uv + vec2(0.0, 0.0), seed),
+    triSmoothNoise2D(uv + vec2(5.2, 1.3), seed)
+  );
+
+  r = vec2(
+    triSmoothNoise2D(uv + 4.0 * q + vec2(1.7 - t / 2.0, 9.2), seed),
+    triSmoothNoise2D(uv + 4.0 * q + vec2(8.3 - t / 2.0, 2.8), seed)
+  );
+
+  vec2 s = vec2(
+    triSmoothNoise2D(uv + 5.0 * r + vec2(21.7 - t / 2.0, 90.2), seed),
+    triSmoothNoise2D(uv + 5.0 * r + vec2(80.3 - t / 2.0, 20.8), seed)
+  );
+
+  return triSmoothNoise2D(uv + 4.0 * s, seed);
+}
+
+vec3 colour(float patt, vec2 distortion1, vec2 distortion2) {
+  vec3 col = vec3(
+    patt * distortion2.x,
+    patt * distortion2.y,
+    patt * distortion1.x * 2.0
+  );
+
+  // Ramp the contrast a little, as in the original.
+  col = col * col * 2.0;
+
+  return col;
+}
+
+void main() {
+  // The pen adds 0.05 to u_time each frame at 60fps, then scales by 0.1,
+  // i.e. 0.3 units per second.
+  float t = uTime * 0.3;
+
+  vec2 uv = (gl_FragCoord.xy - uRes.xy * 0.5) / uRes.y;
+  uv *= 3.5;
+
+  vec2 q = vec2(0.0);
+  vec2 r = vec2(0.0);
+
+  float patt = pattern(uv, 73156.8473192, t, q, r);
+  vec3 col = colour(patt, q, r);
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
 const MAX_FPS = 30;
 const MAX_DPR = 1.5;
 
@@ -440,13 +535,16 @@ const HeroShader = ({ className = "", onReady }) => {
       const cyber = theme === "cyberpunk";
       const lofi = theme === "lofi";
       const redOak = theme === "garden";
+      const synthwave = theme === "synthwave";
       const source = cyber
         ? FRAG_CYBERPUNK
         : lofi
           ? FRAG_LOFI
           : redOak
             ? FRAG_RED_OAK
-            : FRAG_FILIGREE;
+            : synthwave
+              ? FRAG_SYNTHWAVE
+              : FRAG_FILIGREE;
 
       if (source !== activeSource) {
         try {
@@ -472,7 +570,7 @@ const HeroShader = ({ className = "", onReady }) => {
         }
       }
 
-      if (!cyber && !lofi) {
+      if (!cyber && !lofi && !synthwave) {
         const [r, g, b] = readAccent();
         // Deep backdrop: near-black with just a trace of the accent hue.
         gl.uniform3f(uniforms.deep, r * 0.06 + 0.016, g * 0.06 + 0.024, b * 0.06 + 0.038);
