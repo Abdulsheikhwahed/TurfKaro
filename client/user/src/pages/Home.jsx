@@ -6,7 +6,10 @@ import Footer from "../components/layout/Footer";
 import TurfExplorer from "../components/turf/TurfExplorer";
 import ScrollBackground from "../components/common/ScrollBackground";
 import HeroShader from "../components/common/HeroShader";
+import HeroGradient from "../components/common/HeroGradient";
+import useActiveTheme from "../theme/useActiveTheme";
 import "../styles/hero-aurora.css";
+import "../styles/hero-gradient.css";
 
 import banner1 from "/banner-1.png";
 import banner2 from "/banner-2.jpeg";
@@ -17,7 +20,8 @@ const slides = [banner1, banner2, banner3];
 /* ---------- Hero background ----------
    "shader"  live WebGL background (default): accent filigree for most themes,
              with special effects for cyberpunk, lofi, Red Oak (garden) and
-             synthwave
+             synthwave; the sunset theme swaps in the pointer-driven CSS
+             gradient instead
    "aurora"  pure CSS blurred blobs, also theme-aware and lighter on the GPU
    "video"   the 10s /hero.mp4 loop (falls back to the photo slider)
 
@@ -57,6 +61,8 @@ const Home = () => {
   const [turfTab, setTurfTab] = useState("featured");
   const [videoFailed, setVideoFailed] = useState(false);
   const [shaderReady, setShaderReady] = useState(false);
+  const theme = useActiveTheme();
+  const isSunset = theme === "sunset";
 
   const isShader = HERO_BACKGROUND === "shader";
   const isAurora = HERO_BACKGROUND === "aurora";
@@ -102,10 +108,20 @@ const Home = () => {
                   <span className="tk-aurora__blob tk-aurora__blob--3" />
                 </div>
               )}
-              <HeroShader
-                className="absolute inset-0 -z-20 h-full w-full"
-                onReady={() => setShaderReady(true)}
-              />
+              <div
+                aria-hidden="true"
+                className={`absolute inset-0 -z-20 h-full w-full ${
+                  isSunset ? "hidden" : ""
+                }`}
+              >
+                <HeroShader
+                  className="h-full w-full"
+                  onReady={() => setShaderReady(true)}
+                />
+              </div>
+              {isSunset && (
+                <HeroGradient className="absolute inset-0 -z-20" />
+              )}
             </>
           ) : isAurora ? (
             <div className="tk-aurora" aria-hidden="true">
