@@ -21,7 +21,7 @@
 
   --aurora-blur: 70px;
   --aurora-opacity: 0.9;
-  --aurora-speed: 22s;
+  --aurora-speed: 70s;
 
   position: absolute;
   inset: 0;
@@ -61,7 +61,7 @@
   bottom: -34%;
   left: -20%;
   background: radial-gradient(
-    circle at 50% 50%,
+    circle at 70% 50%,
     color-mix(in oklch, var(--aurora-blob-2) 55%, transparent) 0%,
     transparent 70%
   );
