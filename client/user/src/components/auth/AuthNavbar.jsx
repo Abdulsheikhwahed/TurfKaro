@@ -6,8 +6,8 @@ import ProfileMenu from "../profile/ProfileMenu";
 import { logout } from "../../redux/slices/authSlice.js";
 
 const links = [
-  { to: "/auth", label: "Home", end: true },
-  { to: "/auth/turfs", label: "Turfs" },
+  { to: "/auth", label: "Home", end: true, section: "top" },
+  { to: "/auth", label: "Turfs", section: "turfs" },
   { to: "/auth/booking-history", label: "My Bookings" },
   { to: "/auth/become-owner", label: "Become an Owner" },
   { to: "/auth/profile", label: "Profile" },

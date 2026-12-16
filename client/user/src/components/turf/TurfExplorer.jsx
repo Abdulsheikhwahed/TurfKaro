@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { Search, ChevronDown, ArrowRight, Crosshair } from "lucide-react";
+import { Search, ChevronDown, Crosshair } from "lucide-react";
 import TurfCard from "./TurfCard";
 import TurfCardSkeleton from "../ui/TurfCardSkeleton";
 import useTurfData from "../../hooks/useTurfData";
@@ -15,13 +14,11 @@ const SORTS = [
 ];
 
 // Search box + sport chips + sort + the grid of turf cards.
-// limit: show only the first N results (used on the home page)
-// viewAllTo: where the "View all turfs" button goes when there are more
+// limit: optionally show only the first N results
 const TurfExplorer = ({
   title,
   subtitle,
   limit,
-  viewAllTo,
   as: Heading = "h2",
   preset = "featured",
   tabs,
@@ -65,6 +62,21 @@ const TurfExplorer = ({
       return matchesText && matchesSport;
     });
 
+    // An explicit sort choice always wins, whichever tab is active.
+    if (sort === "price-asc") {
+      list = [...list].sort((a, b) => a.pricePerHour - b.pricePerHour);
+    } else if (sort === "price-desc") {
+      list = [...list].sort((a, b) => b.pricePerHour - a.pricePerHour);
+    } else if (sort === "rating") {
+      list = [...list].sort(
+        (a, b) =>
+          (b.avgRating || 0) - (a.avgRating || 0) ||
+          (b.reviewCount || 0) - (a.reviewCount || 0)
+      );
+    }
+
+    if (sort !== "recommended") return list;
+
     // "Near You": closest first, using the visitor's location.
     if (isNearYou) {
       if (!position) return list;
@@ -88,9 +100,6 @@ const TurfExplorer = ({
       );
     }
 
-    if (sort === "price-asc") list = [...list].sort((a, b) => a.pricePerHour - b.pricePerHour);
-    if (sort === "price-desc") list = [...list].sort((a, b) => b.pricePerHour - a.pricePerHour);
-    if (sort === "rating") list = [...list].sort((a, b) => (b.avgRating || 0) - (a.avgRating || 0));
     return list;
   }, [turfs, query, sport, sort, preset, isNearYou, position]);
 
@@ -250,17 +259,6 @@ const TurfExplorer = ({
             ))}
       </div>
 
-      {!loading && viewAllTo && results.length > shown.length && (
-        <div className="mt-8 text-center">
-          <Link
-            to={viewAllTo}
-            className="inline-flex items-center gap-2 rounded-full bg-tk-accent px-6 py-3 text-sm font-semibold text-tk-on-accent hover:brightness-95"
-          >
-            View all turfs
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      )}
     </div>
   );
 };

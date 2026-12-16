@@ -6,8 +6,8 @@ import ProfileMenu from "../profile/ProfileMenu";
 import { logout } from "../../redux/slices/authSlice";
 
 const publicLinks = [
-  { to: "/", label: "Home", end: true },
-  { to: "/turfs", label: "Turfs" },
+  { to: "/", label: "Home", end: true, section: "top" },
+  { to: "/", label: "Turfs", section: "turfs" },
 ];
 
 const loggedInLinks = [

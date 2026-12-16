@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
 import Footer from "../components/layout/Footer";
@@ -61,6 +61,7 @@ const Home = () => {
   const [turfTab, setTurfTab] = useState("featured");
   const [videoFailed, setVideoFailed] = useState(false);
   const [shaderReady, setShaderReady] = useState(false);
+  const location = useLocation();
   const theme = useActiveTheme();
   const isSunset = theme === "sunset";
 
@@ -86,7 +87,26 @@ const Home = () => {
   const go = (i) => setCurrent((i + slides.length) % slides.length);
 
   const scrollToTurfs = () =>
-    document.getElementById("featured")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("turfs")?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+
+  // Deep links such as /#turfs (and the old /turfs redirect) land on the
+  // merged home page and glide down to the turf section.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (location.hash === "#turfs") {
+        document.getElementById("turfs")?.scrollIntoView({
+          behavior: reduceMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      } else if (!location.hash) {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.key, location.hash, reduceMotion]);
 
   return (
     <div className="min-h-screen font-ui text-tk-text">
@@ -230,20 +250,19 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Featured turfs, with the sports icons drifting behind as you scroll */}
-      <section id="featured" className="relative overflow-hidden">
+      {/* Merged turf explorer: scrolling down from the hero flows straight
+          into every turf, with the Featured / Top Rated / Near You tabs plus
+          search, sport filters and sorting. */}
+      <section id="turfs" className="relative scroll-mt-24 overflow-hidden">
         <ScrollBackground />
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6">
           <TurfExplorer
             title={TURF_TAB_COPY[turfTab].title}
             subtitle={TURF_TAB_COPY[turfTab].subtitle}
-            limit={6}
             preset={turfTab}
             tabs={TURF_TABS}
             activeTab={turfTab}
             onTabChange={setTurfTab}
-            showSort={false}
-            viewAllTo={isLoggedIn ? "/auth/turfs" : "/turfs"}
           />
         </div>
       </section>

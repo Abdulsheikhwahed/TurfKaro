@@ -1,9 +1,8 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import Root from "./layouts/Root";
 import Home from "./pages/Home";
 import Login from "./pages/auth/Login";
 import SignUp from "./pages/auth/SignUp";
-import Turf from "./components/turf/Turf";
 import TurfDetails from "./components/turf/TurfDetails";
 import BecomeOwner from "./features/becomeOwner/BecomeOwner";
 import ProtectedLayout from "./layouts/ProtectedLayout";
@@ -31,7 +30,7 @@ const router = createBrowserRouter([
       },
       {
         path: "turfs",
-        element: <Turf />,
+        element: <Navigate to="/#turfs" replace />,
       },
       {
         path: "turf/:id",
@@ -50,7 +49,7 @@ const router = createBrowserRouter([
       },
       {
         path: "turfs",
-        element: <Turf />,
+        element: <Navigate to="/auth#turfs" replace />,
       },
       {
         path: "turf/:id",
