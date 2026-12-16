@@ -1,13 +1,22 @@
 import { useEffect, useState } from "react";
 import { Star, X } from "lucide-react";
 
+const CATEGORY_OPTIONS = [
+  { key: "turfQuality", label: "Turf Quality" },
+  { key: "floodlights", label: "Floodlights" },
+  { key: "cleanliness", label: "Cleanliness" },
+  { key: "staffCheckIn", label: "Staff & Check-in" },
+];
+
 const WriteReview = ({
   rating,
   review,
+  categories = {},
   isSubmitting,
   onClose,
   onRatingChange,
   onReviewChange,
+  onCategoryChange,
   onSubmit,
 }) => {
   const [ratingError, setRatingError] = useState(false);
@@ -41,7 +50,7 @@ const WriteReview = ({
         if (event.target === event.currentTarget && !isSubmitting) onClose?.();
       }}
     >
-      <div className="my-auto w-full max-w-md rounded-2xl border border-tk-border bg-tk-surface p-6 text-tk-text shadow-2xl">
+      <div className="my-auto w-full max-w-lg rounded-2xl border border-tk-border bg-tk-surface p-6 text-tk-text shadow-2xl">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2
@@ -98,6 +107,55 @@ const WriteReview = ({
               </div>
             )}
           </div>
+
+          <div className="mb-4 rounded-xl border border-tk-border bg-tk-surface-2/60 p-3.5">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wide text-tk-muted">
+                Rate the essentials
+              </span>
+              <span className="text-[11px] text-tk-muted">Optional</span>
+            </div>
+            <div className="grid grid-cols-1 gap-x-4 gap-y-2.5 sm:grid-cols-2">
+              {CATEGORY_OPTIONS.map(({ key, label }) => {
+                const selected = Number(categories[key]) || 0;
+                return (
+                  <div
+                    key={key}
+                    className="flex items-center justify-between gap-2"
+                  >
+                    <span className="text-xs text-tk-text">{label}</span>
+                    <div
+                      className="flex items-center gap-0.5"
+                      role="group"
+                      aria-label={`${label} rating`}
+                    >
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => onCategoryChange?.(key, star)}
+                          aria-label={`${label}: ${star} star${
+                            star === 1 ? "" : "s"
+                          }`}
+                          aria-pressed={selected === star}
+                          className="rounded p-0.5 transition hover:scale-110"
+                        >
+                          <Star
+                            className={`h-4 w-4 ${
+                              star <= selected
+                                ? "fill-tk-accent text-tk-accent"
+                                : "text-tk-border"
+                            }`}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="mb-5">
             <label
               htmlFor="review"

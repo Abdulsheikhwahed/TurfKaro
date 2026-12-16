@@ -119,11 +119,12 @@ export const emitSlotChanged = ({ ownerId, turfId, action = "blocked" }) => {
 
 // A player reviewed a turf. Owners of that turf, admins and public turf pages
 // refresh reviews and ratings.
-export const emitReviewChanged = ({ ownerId, turfId, reviewId }) => {
+export const emitReviewChanged = ({ ownerId, turfId, reviewId, action = "updated" }) => {
   const payload = {
     ownerId: id(ownerId),
     turfId: id(turfId),
     reviewId: id(reviewId),
+    action,
   };
   emitTo(
     [payload.ownerId && `owner:${payload.ownerId}`, "admins", "public"],

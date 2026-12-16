@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import usePendingReviewCount from "@hooks/owner/usePendingReviewCount";
 import {
   Ban,
   Calendar,
@@ -37,7 +38,14 @@ export const OWNER_GROUPS = [
   {
     id: "management",
     label: "Management",
-    items: [{ to: "/owner/reviews", label: "Reviews & Feedback", icon: Star }],
+    items: [
+      {
+        to: "/owner/reviews",
+        label: "Reviews & Feedback",
+        icon: Star,
+        badgeKey: "pendingReviews",
+      },
+    ],
   },
   {
     id: "account",
@@ -95,6 +103,8 @@ const CommandSidebar = ({
   brandSubtitle = "COMMAND CENTER",
 }) => {
   const [collapsed, setCollapsed] = useState({});
+  const pendingReviewCount = usePendingReviewCount();
+  const badges = { pendingReviews: pendingReviewCount };
   const toggleGroup = (id) =>
     setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
 
@@ -149,24 +159,44 @@ const CommandSidebar = ({
             </button>
             {!collapsed[group.id] && (
               <div className="flex flex-col gap-0.5">
-                {group.items.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    onClick={onClose}
-                    className={({ isActive }) =>
-                      `flex items-center gap-2 rounded px-2 py-2 text-[13px] font-semibold transition-colors ${
-                        isActive
-                          ? "bg-primary text-primary-content shadow-sm"
-                          : "text-base-content/70 hover:bg-primary/10 hover:text-base-content"
-                      }`
-                    }
-                  >
-                    <item.icon size={18} />
-                    <span>{item.label}</span>
-                  </NavLink>
-                ))}
+                {group.items.map((item) => {
+                  const badgeValue = item.badgeKey
+                    ? badges[item.badgeKey]
+                    : 0;
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end}
+                      onClick={onClose}
+                      className={({ isActive }) =>
+                        `flex items-center gap-2 rounded px-2 py-2 text-[13px] font-semibold transition-colors ${
+                          isActive
+                            ? "bg-primary text-primary-content shadow-sm"
+                            : "text-base-content/70 hover:bg-primary/10 hover:text-base-content"
+                        }`
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <item.icon size={18} />
+                          <span>{item.label}</span>
+                          {badgeValue > 0 && (
+                            <span
+                              className={`tk-mono ml-auto inline-flex min-w-[20px] items-center justify-center rounded px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums ${
+                                isActive
+                                  ? "bg-primary-content/20 text-primary-content"
+                                  : "bg-primary text-primary-content"
+                              }`}
+                            >
+                              {badgeValue > 99 ? "99+" : badgeValue}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </NavLink>
+                  );
+                })}
               </div>
             )}
           </div>

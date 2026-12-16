@@ -3,23 +3,25 @@ import axiosInstance from "../useAxiosInstance";
 import useRealtimeRefresh from "../../realtime/useRealtimeRefresh";
 
 const useOwnerReviews = () => {
+  const [reviews, setReviews] = useState([]);
   const [turfs, setTurfs] = useState([]);
-  const [selectedTurf, setSelectedTurf] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const firstLoad = useRef(true);
 
-  const fetchTurfs = useCallback(async () => {
+  const fetchReviews = useCallback(async () => {
     const initial = firstLoad.current;
     try {
       if (initial) setLoading(true);
-      const response = await axiosInstance.get(
-        "/api/owner/reviews/turfs-with-reviews"
-      );
-      setTurfs(response.data);
+      const response = await axiosInstance.get("/api/owner/reviews");
+      const data = response.data || {};
+      setReviews(Array.isArray(data.reviews) ? data.reviews : []);
+      setTurfs(Array.isArray(data.turfs) ? data.turfs : []);
       setError(null);
     } catch (err) {
-      if (initial) setError("Failed to fetch turfs and reviews");
+      if (initial) {
+        setError(err.response?.data?.message || "Failed to fetch reviews");
+      }
     } finally {
       firstLoad.current = false;
       setLoading(false);
@@ -27,12 +29,55 @@ const useOwnerReviews = () => {
   }, []);
 
   useEffect(() => {
-    fetchTurfs();
-  }, [fetchTurfs]);
+    fetchReviews();
+  }, [fetchReviews]);
 
-  useRealtimeRefresh(["review:changed", "turf:changed"], fetchTurfs);
+  useRealtimeRefresh(["review:changed", "turf:changed"], fetchReviews);
 
-  return { turfs, selectedTurf, setSelectedTurf, loading, error };
+  const applyReviewUpdate = useCallback((updatedReview) => {
+    if (!updatedReview?.id) return;
+    setReviews((previous) =>
+      previous.map((review) =>
+        String(review.id) === String(updatedReview.id)
+          ? { ...review, ...updatedReview }
+          : review
+      )
+    );
+  }, []);
+
+  const replyToReview = useCallback(
+    async (reviewId, reply) => {
+      const { data } = await axiosInstance.post(
+        `/api/owner/reviews/${reviewId}/reply`,
+        { reply }
+      );
+      if (data?.review) applyReviewUpdate(data.review);
+      return data?.review || null;
+    },
+    [applyReviewUpdate]
+  );
+
+  const toggleFlag = useCallback(
+    async (review) => {
+      const { data } = await axiosInstance.post(
+        `/api/owner/reviews/${review.id}/flag`,
+        { flagged: !review.flagged }
+      );
+      if (data?.review) applyReviewUpdate(data.review);
+      return data?.review || null;
+    },
+    [applyReviewUpdate]
+  );
+
+  return {
+    reviews,
+    turfs,
+    loading,
+    error,
+    refresh: fetchReviews,
+    replyToReview,
+    toggleFlag,
+  };
 };
 
 export default useOwnerReviews;

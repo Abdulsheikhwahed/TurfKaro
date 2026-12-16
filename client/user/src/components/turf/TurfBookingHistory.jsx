@@ -106,11 +106,13 @@ const TurfBookingHistory = () => {
     isReviewModalOpen,
     rating,
     review,
+    categories: reviewCategories,
     isSubmitting,
     openReviewModal,
     closeReviewModal,
     handleRatingChange,
     handleReviewChange,
+    handleCategoryChange,
     submitReview,
   } = useWriteReview();
 
@@ -517,7 +519,7 @@ const TurfBookingHistory = () => {
                       {isCompleted && turf._id && (
                         <button
                           type="button"
-                          onClick={() => openReviewModal(turf._id)}
+                          onClick={() => openReviewModal(turf._id, booking._id)}
                           className="inline-flex items-center gap-1.5 rounded-full border border-tk-border px-4 py-1.5 text-xs font-semibold text-tk-text transition hover:border-tk-accent"
                         >
                           <Star size={14} />
@@ -552,10 +554,12 @@ const TurfBookingHistory = () => {
         <WriteReview
           rating={rating}
           review={review}
+          categories={reviewCategories}
           isSubmitting={isSubmitting}
           onClose={closeReviewModal}
           onRatingChange={handleRatingChange}
           onReviewChange={handleReviewChange}
+          onCategoryChange={handleCategoryChange}
           onSubmit={submitReview}
         />
       )}

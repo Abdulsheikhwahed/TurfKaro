@@ -21,7 +21,7 @@ const titles = [
   { match: "/owner/add-turf", crumb: "Operations / Add Turf", title: "Add Turf" },
   { match: "/owner/bookings", crumb: "Operations / Bookings", title: "Bookings" },
   { match: "/owner/block-slots", crumb: "Operations / Block Time Slots", title: "Block Time Slots" },
-  { match: "/owner/reviews", crumb: "Management / Reviews", title: "Reviews & Feedback" },
+  { match: "/owner/reviews", crumb: "Management / Reviews & Feedback", title: "Reviews & Feedback" },
 ];
 
 const getTitle = (pathname) => {
