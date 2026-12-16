@@ -31,6 +31,19 @@ const useOwnerBookings = () => {
     }
   }, []);
 
+  // Immediately reflect a scanned pass in the table, then refresh in the
+  // background so derived fields stay in sync with the server.
+  const applyBookingUpdate = useCallback((updatedBooking) => {
+    if (!updatedBooking?.id) return;
+    setAllBookings((previous) =>
+      previous.map((booking) =>
+        String(booking.id) === String(updatedBooking.id)
+          ? { ...booking, ...updatedBooking }
+          : booking
+      )
+    );
+  }, []);
+
   useEffect(() => {
     fetchBookings();
   }, [fetchBookings]);
@@ -82,6 +95,8 @@ const useOwnerBookings = () => {
     setFilterDays,
     sortConfig,
     requestSort,
+    applyBookingUpdate,
+    refreshBookings: fetchBookings,
   };
 };
 

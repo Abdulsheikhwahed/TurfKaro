@@ -47,7 +47,7 @@ const useOwnerDashboard = () => {
     fetchDashboardData
   );
 
-  return { dashboardData, loading, error };
+  return { dashboardData, loading, error, refresh: fetchDashboardData };
 };
 
 export default useOwnerDashboard;

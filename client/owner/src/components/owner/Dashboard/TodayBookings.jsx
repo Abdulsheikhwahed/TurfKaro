@@ -1,20 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
-import { Calendar, Check, Clock, MapPin } from "lucide-react";
+import { Calendar, Check, Clock, MapPin, ShieldCheck } from "lucide-react";
 import { inr } from "@components/command/DashboardUI";
 import IdentityHoverCard from "@components/common/IdentityHoverCard";
 import Avatar from "@components/common/Avatar";
+import { toIntendedSlotDate } from "@utils/slotTime";
 
 const IST = "Asia/Kolkata";
 
 const timeLabel = (value) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  const date = toIntendedSlotDate(value);
+  if (!date) return "—";
   return date.toLocaleTimeString("en-IN", {
     hour: "numeric",
     minute: "2-digit",
     timeZone: IST,
   });
 };
+
+const slotMs = (value) => toIntendedSlotDate(value)?.getTime() ?? NaN;
 
 const dayLabel = (date) =>
   date.toLocaleDateString("en-IN", {
@@ -25,8 +28,8 @@ const dayLabel = (date) =>
   });
 
 const phaseFor = (booking, now) => {
-  const start = new Date(booking.startTime).getTime();
-  const end = new Date(booking.endTime).getTime();
+  const start = slotMs(booking.startTime);
+  const end = slotMs(booking.endTime);
   if (Number.isNaN(start) || Number.isNaN(end)) return "upcoming";
   if (now >= start && now < end) return "live";
   if (now >= end) return "done";
@@ -54,7 +57,7 @@ const TodayBookings = ({ bookings = [] }) => {
     () =>
       [...(bookings || [])]
         .filter((booking) => booking.status !== "cancelled")
-        .sort((a, b) => new Date(a.startTime) - new Date(b.startTime)),
+        .sort((a, b) => slotMs(a.startTime) - slotMs(b.startTime)),
     [bookings]
   );
 
@@ -66,7 +69,7 @@ const TodayBookings = ({ bookings = [] }) => {
     (sum, booking) => sum + (Number(booking.totalPrice) || 0),
     0
   );
-  const next = rows.find((booking) => new Date(booking.startTime).getTime() > now);
+  const next = rows.find((booking) => slotMs(booking.startTime) > now);
 
   return (
     <section
@@ -166,14 +169,22 @@ const TodayBookings = ({ bookings = [] }) => {
                 </p>
 
                 <div className="flex items-center justify-between gap-2 border-t border-base-content/10 pt-2">
-                  <span
-                    className={`badge badge-sm gap-1 ${
-                      isPaid ? "badge-success" : "badge-warning"
-                    }`}
-                  >
-                    {isPaid ? <Check size={11} /> : <Clock size={11} />}
-                    {isPaid ? "Paid" : "Pending"}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span
+                      className={`badge badge-sm gap-1 ${
+                        isPaid ? "badge-success" : "badge-warning"
+                      }`}
+                    >
+                      {isPaid ? <Check size={11} /> : <Clock size={11} />}
+                      {isPaid ? "Paid" : "Pending"}
+                    </span>
+                    {booking.checkedInAt && (
+                      <span className="badge badge-primary badge-sm gap-1">
+                        <ShieldCheck size={11} />
+                        Checked in
+                      </span>
+                    )}
+                  </div>
                   <span className="tk-mono text-[12px] font-semibold tabular-nums">
                     {inr(booking.totalPrice)}
                     <span className="ml-1 font-normal text-base-content/50">

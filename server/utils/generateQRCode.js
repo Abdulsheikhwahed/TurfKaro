@@ -1,24 +1,23 @@
 import QRCode from "qrcode";
-import cloudinary from "./cloudinary.js"
+import cloudinary from "./cloudinary.js";
 
-async function generateQRCode(
-  price,
-  startTime,
-  endTime,
-  date,
-  turfName,
-  location
-) {
+// Generates a QR code for the given content (the match-pass payload) as a data
+// URL, uploads it to Cloudinary and returns the secure URL. The uploaded image
+// is used in confirmation emails; the player app renders the same payload live.
+async function generateQRCode(content) {
   try {
-    // Create the content string
-    const content = `Turf Name: ${turfName}\nLocation: ${location}\nPrice: ${price}\nDate: ${date}\nStart Time: ${startTime}\nEnd Time: ${endTime}`;
+    if (!content || typeof content !== "string") {
+      throw new Error("QR content is required");
+    }
 
-    // Generate QR code as a data URL
-    const qrCodeDataURL = await QRCode.toDataURL(content);
+    const qrCodeDataURL = await QRCode.toDataURL(content, {
+      width: 600,
+      margin: 2,
+      errorCorrectionLevel: "M",
+    });
 
-    // Upload the QR code to Cloudinary
     const uploadResponse = await cloudinary.uploader.upload(qrCodeDataURL, {
-      folder: "TurfKaro/qrcode"
+      folder: "TurfKaro/qrcode",
     });
 
     console.log("QR code has been generated and uploaded successfully!");

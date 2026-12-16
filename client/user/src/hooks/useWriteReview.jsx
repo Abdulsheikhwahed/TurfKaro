@@ -1,7 +1,6 @@
 import { useState } from "react";
 import axiosInstance from "./useAxiosInstance";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
 
 const useWriteReview = () => {
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
@@ -9,10 +8,9 @@ const useWriteReview = () => {
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const navigate = useNavigate();
 
-  const openReviewModal = (bookingId) => {
-    setTurfId(bookingId);
+  const openReviewModal = (id) => {
+    setTurfId(id);
     setIsReviewModalOpen(true);
   };
 
@@ -37,17 +35,16 @@ const useWriteReview = () => {
     setIsSubmitting(true);
 
     try {
-      // Replace with your actual API endpoint
       const response = await axiosInstance.post(`/api/user/review/${turfId}`, {
         rating,
         review,
       });
-      const result = await response.data;
-      toast.success(result.message);
+      toast.success(response.data?.message || "Review submitted successfully");
       closeReviewModal();
-      navigate(`/auth/turf/${turfId}`);
     } catch (err) {
-      console.error(err);
+      toast.error(
+        err.response?.data?.message || "Could not submit your review"
+      );
     } finally {
       setIsSubmitting(false);
     }

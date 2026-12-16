@@ -4,6 +4,11 @@ import crypto from "crypto";
 import Booking from "../../models/booking.model.js";
 import TimeSlot from "../../models/timeSlot.model.js";
 import generateQRCode from "../../utils/generateQRCode.js";
+import {
+  buildPassPayload,
+  ensurePassCode,
+  generatePassCode,
+} from "../../utils/passCode.js";
 import Turf from "../../models/turf.model.js";
 import generateEmail, {
   generateHTMLContent,
@@ -92,15 +97,9 @@ export const verifyPayment = async (req, res) => {
       return res.status(409).json({ success: false, message: "This time has just become unavailable. Please choose another slot." });
     }
 
-    //  generate QR code
-    const QRcode = await generateQRCode(
-      totalPrice,
-      formattedStartTime,
-      formattedEndTime,
-      formattedDate,
-      turf.name,
-      turf.location
-    );
+    // Allocate the match-pass code and generate the scannable gate QR for it.
+    const passCode = generatePassCode();
+    const QRcode = await generateQRCode(buildPassPayload(passCode));
 
     // Create time slot and booking
 
@@ -116,7 +115,11 @@ export const verifyPayment = async (req, res) => {
         turf: turfId,
         timeSlot: null, // Will be updated after TimeSlot is created
         totalPrice,
+        passCode,
         qrCode: QRcode,
+        status: "confirmed",
+        paymentMethod: "online",
+        paymentStatus: "paid",
         payment: { orderId, paymentId },
       }),
     ]);
@@ -228,14 +231,8 @@ export const bookOffline = async (req, res) => {
       });
     }
 
-    const QRcode = await generateQRCode(
-      amount,
-      formattedStartTime,
-      formattedEndTime,
-      formattedDate,
-      turf.name,
-      turf.location
-    );
+    const passCode = generatePassCode();
+    const QRcode = await generateQRCode(buildPassPayload(passCode));
 
     const timeSlot = await TimeSlot.create({
       turf: turfId,
@@ -249,6 +246,7 @@ export const bookOffline = async (req, res) => {
       turf: turfId,
       timeSlot: timeSlot._id,
       totalPrice: amount,
+      passCode,
       qrCode: QRcode,
       status: "confirmed",
       paymentMethod: "offline",
@@ -312,13 +310,26 @@ export const bookOffline = async (req, res) => {
 export const getBookings = async (req, res) => {
   const userId = req.user.user;
   try {
-  const bookings = await Booking.find({ user: userId })
-    .sort({ createdAt: -1 })
-    .select("qrCode totalPrice status createdAt payment paymentMethod paymentStatus")
-    .populate("timeSlot", "startTime endTime")
-    .populate("turf", "name location");
-      console.log(bookings, "bookings");
-    return res.status(200).json(bookings);
+    const bookings = await Booking.find({ user: userId })
+      .sort({ createdAt: -1 })
+      .select(
+        "qrCode totalPrice status createdAt payment paymentMethod paymentStatus passCode checkedInAt"
+      )
+      .populate("timeSlot", "startTime endTime")
+      .populate("turf", "name location image sportTypes");
+
+    // Legacy bookings had no pass code; allocate one now so their QR is scannable.
+    await Promise.all(bookings.map((booking) => ensurePassCode(booking)));
+
+    return res.status(200).json(
+      bookings.map((booking) => {
+        const plain = booking.toObject();
+        return {
+          ...plain,
+          passPayload: buildPassPayload(plain.passCode),
+        };
+      })
+    );
   } catch (error) {
     console.log(error);
     return res.status(500).json({ message: error.message });
@@ -331,6 +342,7 @@ export const cancelBooking = async (req, res) => {
     const booking = await Booking.findOne({ _id: req.params.id, user: req.user.user }).populate("timeSlot").populate("turf").populate("user");
     if (!booking) return res.status(404).json({ message: "Booking not found" });
     if (booking.status !== "confirmed") return res.status(400).json({ message: "This booking is already cancelled" });
+    if (booking.checkedInAt) return res.status(400).json({ message: "This booking is already checked in and can no longer be cancelled." });
     const cutoffHours = Number(process.env.CANCELLATION_FREE_HOURS ?? 12);
     const start = booking.timeSlot?.startTime;
     if (!start || new Date(start).getTime() - Date.now() < cutoffHours * 3600000) return res.status(400).json({ message: `Cancellation is allowed only at least ${cutoffHours} hours before the booking.` });

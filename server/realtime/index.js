@@ -99,7 +99,11 @@ export const emitBookingChanged = ({
     "booking:changed",
     payload
   );
-  emitTo("public", "availability:changed", { turfId: payload.turfId });
+  // Check-ins don't change slot availability, so only broadcast that on
+  // created/cancelled bookings.
+  if (action === "created" || action === "cancelled") {
+    emitTo("public", "availability:changed", { turfId: payload.turfId });
+  }
 };
 
 // An owner blocked or released a time slot.

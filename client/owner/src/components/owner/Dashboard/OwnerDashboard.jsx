@@ -13,13 +13,16 @@ import {
   DashboardSkeleton,
 } from "@components/command/DashboardUI";
 import TodayBookings from "./TodayBookings";
+import ScanPassModal from "../Bookings/ScanPassModal";
+import { ScanLine } from "lucide-react";
 
 const OwnerDashboard = () => {
-  const { dashboardData, loading, error } = useOwnerDashboard();
+  const { dashboardData, loading, error, refresh } = useOwnerDashboard();
   const displayName = useSelector(
     (state) => state?.auth?.user?.name || state?.auth?.name || ""
   );
   const [period, setPeriod] = useState("weekly");
+  const [scanOpen, setScanOpen] = useState(false);
   const weekly = period === "weekly";
   const days = weekly ? 7 : 30;
 
@@ -83,24 +86,34 @@ const OwnerDashboard = () => {
             Here&apos;s what&apos;s happening across your turf business today.
           </p>
         </div>
-        <div className="flex w-fit items-center gap-1 rounded border border-base-content/10 bg-base-200 p-1">
-          {[
-            ["weekly", "Weekly"],
-            ["monthly", "Monthly"],
-          ].map(([key, text]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setPeriod(key)}
-              className={`rounded px-2.5 py-1 text-xs font-semibold transition ${
-                period === key
-                  ? "bg-primary text-primary-content shadow-sm"
-                  : "text-base-content/60 hover:text-base-content"
-              }`}
-            >
-              {text}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setScanOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded bg-primary px-3 py-2 text-sm font-semibold text-primary-content transition hover:brightness-95"
+          >
+            <ScanLine size={16} />
+            Scan QR Code
+          </button>
+          <div className="flex w-fit items-center gap-1 rounded border border-base-content/10 bg-base-200 p-1">
+            {[
+              ["weekly", "Weekly"],
+              ["monthly", "Monthly"],
+            ].map(([key, text]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setPeriod(key)}
+                className={`rounded px-2.5 py-1 text-xs font-semibold transition ${
+                  period === key
+                    ? "bg-primary text-primary-content shadow-sm"
+                    : "text-base-content/60 hover:text-base-content"
+                }`}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -209,6 +222,12 @@ const OwnerDashboard = () => {
           </div>
         </article>
       </section>
+
+      <ScanPassModal
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        onVerified={() => refresh()}
+      />
     </div>
   );
 };
