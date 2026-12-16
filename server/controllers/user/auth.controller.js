@@ -4,6 +4,7 @@ import User from "../../models/user.model.js";
 import { generateUserToken } from "../../utils/generateJwtToken.js";
 import { validationResult } from "express-validator";
 import { normalizePhone, toPublicUser } from "../../utils/profile.js";
+import { emitUserChanged } from "../../realtime/index.js";
 
 export const registerUser = async (req, res) => {
   const { name, email, password } = req.body;
@@ -29,6 +30,7 @@ export const registerUser = async (req, res) => {
       password: hashedPassword,
     });
     await newUser.save();
+    emitUserChanged({ userId: newUser._id, action: "created" });
     const token = generateUserToken(newUser._id);
     return res.status(201).json({
       success: true,

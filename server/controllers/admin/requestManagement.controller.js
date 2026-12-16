@@ -1,6 +1,7 @@
 import chalk from "chalk";
 import OwnerRequest from "../../models/ownerRequest.model.js";
 import generateEmail from "../../utils/generateEmail.js";
+import { emitOwnerRequestChanged } from "../../realtime/index.js";
 
 //  get all requested owners
 export const getAllRequestedOwners = async (req, res) => {
@@ -44,6 +45,7 @@ export const approveOwnerRequest = async (req, res) => {
     }
     ownerRequest.status = "approved";
     await ownerRequest.save();
+    emitOwnerRequestChanged({ requestId: ownerRequest._id, action: "approved" });
     const to = ownerRequest.email;
     const subject = "Your request has been approved";
     const html = ` 
@@ -83,6 +85,7 @@ export const deleteOwnerRequest = async (req, res) => {
     }
     ownerRequest.status = "rejected";
     await ownerRequest.save();
+    emitOwnerRequestChanged({ requestId: ownerRequest._id, action: "rejected" });
     const to = ownerRequest.email;
     const subject = "Your request has been rejected";
     const html = ` 
@@ -121,6 +124,7 @@ export const reconsiderOwnerRequest = async (req, res) =>{
     }
     ownerRequest.status = "pending";
     await ownerRequest.save();
+    emitOwnerRequestChanged({ requestId: ownerRequest._id, action: "reconsidered" });
     const to = ownerRequest.email;
     const subject = "Your request has been reconsidered";
     const html = ` 

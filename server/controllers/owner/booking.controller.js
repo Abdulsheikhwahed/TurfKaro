@@ -1,6 +1,7 @@
 import TimeSlot from "../../models/timeSlot.model.js";
 import Booking from "../../models/booking.model.js";
 import Turf from "../../models/turf.model.js";
+import { emitSlotChanged } from "../../realtime/index.js";
 
 export const getOwnerBookings = async (req, res) => {
   try {
@@ -91,6 +92,7 @@ export const blockTurfSlot = async (req,res) => {
   const overlap = await TimeSlot.findOne({turf:turfId,startTime:{$lt:new Date(endTime)},endTime:{$gt:new Date(startTime)}});
   if(overlap) return res.status(409).json({message:"This time overlaps an existing booking or block"});
   const block = await TimeSlot.create({turf:turfId,startTime:new Date(startTime),endTime:new Date(endTime),status:"blocked",blockReason:reason||"Owner blocked slot"});
+  emitSlotChanged({ ownerId: req.owner.id, turfId, action: "blocked" });
   return res.status(201).json({success:true,block});
  } catch(e){return res.status(500).json({message:e.message});}
 };
@@ -124,7 +126,9 @@ export const removeTurfBlock = async (req, res) => {
     if (!block || !block.turf || String(block.turf.owner) !== String(req.owner.id)) {
       return res.status(404).json({ message: "Block not found" });
     }
+    const turfId = block.turf._id;
     await block.deleteOne();
+    emitSlotChanged({ ownerId: req.owner.id, turfId, action: "unblocked" });
     return res.json({ success: true });
   } catch (e) {
     return res.status(500).json({ message: e.message });

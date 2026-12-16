@@ -10,6 +10,7 @@ import generateEmail, {
 } from "../../utils/generateEmail.js";
 import User from "../../models/user.model.js";
 import Owner from "../../models/owner.model.js";
+import { emitBookingChanged } from "../../realtime/index.js";
 import { format, parseISO } from "date-fns";
 
 export const createOrder = async (req, res) => {
@@ -128,6 +129,15 @@ export const verifyPayment = async (req, res) => {
       booking.save(),
       User.findByIdAndUpdate(userId, { $push: { bookings: booking._id } }),
     ]);
+
+    // Notify the owner/admin/player immediately, before the slower email step.
+    emitBookingChanged({
+      ownerId: turf.owner,
+      userId,
+      turfId: turf._id,
+      bookingId: booking._id,
+      action: "created",
+    });
 
     // Generate and send email
     const htmlContent = generateHTMLContent(
@@ -251,6 +261,15 @@ export const bookOffline = async (req, res) => {
       User.findByIdAndUpdate(userId, { $push: { bookings: booking._id } }),
     ]);
 
+    // Notify the owner/admin/player immediately, before the slower email step.
+    emitBookingChanged({
+      ownerId: turf.owner,
+      userId,
+      turfId: turf._id,
+      bookingId: booking._id,
+      action: "created",
+    });
+
     // Send confirmation + owner notification (failures are swallowed internally).
     const htmlContent = generateHTMLContent(
       turf.name,
@@ -329,6 +348,14 @@ export const cancelBooking = async (req, res) => {
     await booking.save();
 
     if (booking.timeSlot) await TimeSlot.deleteOne({ _id: booking.timeSlot._id });
+
+    emitBookingChanged({
+      ownerId: booking.turf?.owner,
+      userId: req.user.user,
+      turfId: booking.turf?._id,
+      bookingId: booking._id,
+      action: "cancelled",
+    });
 
     const userEmail = booking.user?.email;
     const owner = booking.turf?.owner ? await Owner.findById(booking.turf.owner).select("email") : null;

@@ -30,7 +30,7 @@ export default function AuthNavbar() {
       action={
         <button
           onClick={handleLogout}
-          className="inline-flex items-center gap-2 rounded-full border border-tk-border px-3 py-2 text-sm font-semibold text-tk-text hover:border-tk-accent"
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-tk-border px-3 text-sm font-semibold leading-none text-tk-text hover:border-tk-accent"
         >
           <LogOut className="h-4 w-4" />
           <span className="hidden sm:inline">Logout</span>

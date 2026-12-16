@@ -1,4 +1,4 @@
-import {  useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import {
   format,
   parse,
@@ -10,6 +10,7 @@ import {
   addHours,
 } from "date-fns";
 import axiosInstance from "./useAxiosInstance";
+import useRealtimeRefresh from "../realtime/useRealtimeRefresh";
 
 const useTimeSelection = (
   selectedDate,
@@ -70,45 +71,55 @@ const useTimeSelection = (
     );
   };
 
-  const fetchByDate = async (currentSelectedDate, turfId) => {
-    const date = format(currentSelectedDate, "yyyy-MM-dd");
+  const fetchByDate = useCallback(
+    async (currentSelectedDate, turfIdToFetch) => {
+      const date = format(currentSelectedDate, "yyyy-MM-dd");
 
-    try {
-      const response = await axiosInstance.get(
-        `/api/user/turf/timeslot?date=${date}&turfId=${turfId}`
-      );
-      const result = await response.data;
-      setTimeSlots(result.timeSlots);
-      setPricePerHour(result.timeSlots.pricePerHour);
+      try {
+        const response = await axiosInstance.get(
+          `/api/user/turf/timeslot?date=${date}&turfId=${turfIdToFetch}`
+        );
+        const result = await response.data;
+        setTimeSlots(result.timeSlots);
+        setPricePerHour(result.timeSlots.pricePerHour);
 
-      const formattedBookedTime = result.bookedTime.map((booking) => ({
-        ...booking,
-        startTime: format(
-          addMinutes(
-            parseISO(booking.startTime),
-            parseISO(booking.startTime).getTimezoneOffset()
+        const formattedBookedTime = result.bookedTime.map((booking) => ({
+          ...booking,
+          startTime: format(
+            addMinutes(
+              parseISO(booking.startTime),
+              parseISO(booking.startTime).getTimezoneOffset()
+            ),
+            "hh:mm a",
+            { timeZone: "UTC" }
           ),
-          "hh:mm a",
-          { timeZone: "UTC" }
-        ),
-        endTime: format(
-          addMinutes(
-            parseISO(booking.endTime),
-            parseISO(booking.endTime).getTimezoneOffset()
+          endTime: format(
+            addMinutes(
+              parseISO(booking.endTime),
+              parseISO(booking.endTime).getTimezoneOffset()
+            ),
+            "hh:mm a",
+            { timeZone: "UTC" }
           ),
-          "hh:mm a",
-          { timeZone: "UTC" }
-        ),
-      }));
-      setBookedTime(formattedBookedTime);
-    } catch (error) {
-      console.log("Error in fetchByDate", error.message);
-    }
-  };
+        }));
+        setBookedTime(formattedBookedTime);
+      } catch (error) {
+        console.log("Error in fetchByDate", error.message);
+      }
+    },
+    [setTimeSlots, setPricePerHour, setBookedTime]
+  );
 
   useEffect(() => {
     fetchByDate(selectedDate, turfId);
-  }, [selectedDate, turfId]);
+  }, [selectedDate, turfId, fetchByDate]);
+
+  // Someone booked, cancelled, blocked or released a slot (or changed the
+  // turf's hours/price): re-check availability for the visible date right away.
+  useRealtimeRefresh(["availability:changed", "turf:changed"], (payload) => {
+    if (payload?.turfId && String(payload.turfId) !== String(turfId)) return;
+    fetchByDate(selectedDate, turfId);
+  });
 
   return {
     availableTimes,

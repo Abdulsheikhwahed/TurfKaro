@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axiosInstance from "./useAxiosInstance";
+import useRealtimeRefresh from "../realtime/useRealtimeRefresh";
 
 // Fetches the turf owner's contact card (name, phone, email) for logged-in
 // players. Guests never call the protected endpoint.
@@ -7,6 +8,7 @@ const useTurfOwner = (turfId, enabled = true) => {
   const [owner, setOwner] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [refreshTick, setRefreshTick] = useState(0);
 
   useEffect(() => {
     if (!turfId || !enabled) {
@@ -40,7 +42,14 @@ const useTurfOwner = (turfId, enabled = true) => {
     return () => {
       cancelled = true;
     };
-  }, [turfId, enabled]);
+  }, [turfId, enabled, refreshTick]);
+
+  // Owner changed name/phone/avatar -> refresh the contact card.
+  useRealtimeRefresh(
+    "owner:changed",
+    () => setRefreshTick((tick) => tick + 1),
+    Boolean(turfId && enabled)
+  );
 
   return { owner, loading, error };
 };

@@ -24,7 +24,7 @@ const ThemeSwitcher = () => {
   return (
     <button
       type="button"
-      className="btn btn-ghost btn-circle"
+      className="btn btn-ghost btn-circle h-9 min-h-0 w-9 p-0"
       onClick={toggleTheme}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}

@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import axiosInstance from "@hooks/useAxiosInstance";
 import toast from "react-hot-toast";
+import useRealtimeRefresh from "../../../realtime/useRealtimeRefresh";
 
 const emptyForm = {
   turfId: "",
@@ -15,23 +16,22 @@ const BlockSlots = () => {
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    axiosInstance
-      .get("/api/owner/turf/all")
-      .then((res) => {
-        if (active) setTurfs(res.data || []);
-      })
-      .catch(() => {
-        if (active) toast.error("Could not load your turfs");
-      })
-      .finally(() => {
-        if (active) setLoadingTurfs(false);
-      });
-    return () => {
-      active = false;
-    };
+  const loadTurfs = useCallback(async () => {
+    try {
+      const res = await axiosInstance.get("/api/owner/turf/all");
+      setTurfs(res.data || []);
+    } catch {
+      toast.error("Could not load your turfs");
+    } finally {
+      setLoadingTurfs(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadTurfs();
+  }, [loadTurfs]);
+
+  useRealtimeRefresh("turf:changed", loadTurfs);
 
   const update = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
 

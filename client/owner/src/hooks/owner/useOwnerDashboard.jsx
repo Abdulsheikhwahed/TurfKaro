@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import axiosInstance from "../useAxiosInstance";
+import useRealtimeRefresh from "../../realtime/useRealtimeRefresh";
 
 const useOwnerDashboard = () => {
   const [dashboardData, setDashboardData] = useState({
@@ -13,23 +14,38 @@ const useOwnerDashboard = () => {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const firstLoad = useRef(true);
+
+  const fetchDashboardData = useCallback(async () => {
+    const initial = firstLoad.current;
+    try {
+      if (initial) setLoading(true);
+      const response = await axiosInstance.get("/api/owner/dashboard");
+      setDashboardData(response.data);
+      setError(null);
+    } catch (err) {
+      console.error("Error fetching dashboard data:", err);
+      if (initial) setError("Failed to fetch dashboard data");
+    } finally {
+      firstLoad.current = false;
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        setLoading(true);
-        const response = await axiosInstance.get("/api/owner/dashboard");
-         setDashboardData(response.data);
-        setLoading(false);
-      } catch (err) {
-        console.error("Error fetching dashboard data:", err);
-        setError("Failed to fetch dashboard data");
-        setLoading(false);
-      }
-    };
-
     fetchDashboardData();
-  }, []);
+  }, [fetchDashboardData]);
+
+  useRealtimeRefresh(
+    [
+      "booking:changed",
+      "slot:changed",
+      "review:changed",
+      "turf:changed",
+      "profile:changed",
+    ],
+    fetchDashboardData
+  );
 
   return { dashboardData, loading, error };
 };

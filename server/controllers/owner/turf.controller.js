@@ -5,6 +5,7 @@ import chalk from "chalk";
 import fs from "fs/promises";
 import Review from "../../models/review.model.js"
 import Booking from "../../models/booking.model.js";
+import { emitTurfChanged } from "../../realtime/index.js";
 
 // Multer writes uploads to disk; Cloudinary only needs the file once.
 const cleanupLocalFiles = async (files = []) => {
@@ -99,6 +100,7 @@ export const turfRegister = async (req, res) => {
       owner,
     });
     await turf.save();
+    emitTurfChanged({ ownerId: owner, turfId: turf._id, action: "created" });
     return res
       .status(201)
       .json({ success: true, message: "Turf created successfully" });
@@ -174,6 +176,7 @@ export const editTurfById = async (req, res) => {
       new: true,
       runValidators: true,
     });
+    emitTurfChanged({ ownerId: owner, turfId: id, action: "updated" });
     const allTurfs = await Turf.find({ owner: owner });
     return res
       .status(200)
@@ -209,6 +212,7 @@ export const deleteTurfById = async (req, res) => {
 
     await Review.deleteMany({ turf: id });
     await turf.deleteOne();
+    emitTurfChanged({ ownerId: owner, turfId: id, action: "deleted" });
 
     return res
       .status(200)
@@ -239,6 +243,7 @@ export const uploadTurfGallery = async (req, res) => {
     turf.images = [...photos, ...urls];
     if (!turf.image) turf.image = urls[0];
     await turf.save();
+    emitTurfChanged({ ownerId: req.owner.id, turfId: turf._id, action: "photos" });
 
     return res.status(200).json({
       success: true,
@@ -268,6 +273,7 @@ export const setTurfCover = async (req, res) => {
     // Keep the cover first so the user-site gallery opens on it.
     turf.images = [image, ...photos.filter((url) => url !== image)];
     await turf.save();
+    emitTurfChanged({ ownerId: req.owner.id, turfId: turf._id, action: "photos" });
 
     return res.status(200).json({
       success: true,
@@ -304,6 +310,7 @@ export const deleteTurfPhoto = async (req, res) => {
     if (turf.image === image) turf.image = remaining[0];
     await turf.save();
     await destroyPhoto(image);
+    emitTurfChanged({ ownerId: req.owner.id, turfId: turf._id, action: "photos" });
 
     return res.status(200).json({
       success: true,

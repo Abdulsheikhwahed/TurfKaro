@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import axiosInstance from "../useAxiosInstance";
+import useRealtimeRefresh from "../../realtime/useRealtimeRefresh";
 
 const useOwnerBookings = () => {
   const [allBookings, setAllBookings] = useState([]);
@@ -7,32 +8,34 @@ const useOwnerBookings = () => {
   const [error, setError] = useState(null);
   const [filterDays, setFilterDays] = useState(0);
   const [sortConfig, setSortConfig] = useState(null);
+  const firstLoad = useRef(true);
 
-  useEffect(() => {
-    fetchBookings();
-  }, []);
-
-  const fetchBookings = async () => {
+  const fetchBookings = useCallback(async () => {
+    const initial = firstLoad.current;
     try {
-      setLoading(true);
+      if (initial) setLoading(true);
       const response = await axiosInstance.get("/api/owner/bookings");
-      const result = response.data;
-      setAllBookings(result);
-      setLoading(false);
+      setAllBookings(response.data);
+      setError(null);
     } catch (err) {
       if (err.response?.status === 404) {
         setAllBookings([]);
-        setLoading(false);
-        return;
+      } else if (initial) {
+        setError(
+          err.response?.data?.message || "Failed to fetch bookings"
+        );
       }
-      if (err.response?.data?.message) {
-        setError(err.response.data.message);
-      } else {
-        setError("Failed to fetch bookings");
-      }
+    } finally {
+      firstLoad.current = false;
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchBookings();
+  }, [fetchBookings]);
+
+  useRealtimeRefresh(["booking:changed", "profile:changed"], fetchBookings);
 
   const filteredBookings = useMemo(() => {
     if (!filterDays) return allBookings;

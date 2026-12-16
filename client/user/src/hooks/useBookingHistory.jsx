@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import axiosInstance from "./useAxiosInstance";
 import toast from "react-hot-toast";
 import { format, parseISO, subHours, subMinutes, isValid } from "date-fns";
+import useRealtimeRefresh from "../realtime/useRealtimeRefresh";
 
 export default function useBookingHistory() {
   const [bookings, setBookings] = useState([]);
@@ -58,8 +59,9 @@ export default function useBookingHistory() {
     }).filter(Boolean);
   };
 
-  const fetchBookings = useCallback(async () => {
-    setLoading(true);
+  const fetchBookings = useCallback(async (options = {}) => {
+    const silent = options?.silent === true;
+    if (!silent) setLoading(true);
 
     try {
       const response = await axiosInstance.get(
@@ -72,17 +74,23 @@ export default function useBookingHistory() {
       setBookings(formattedBookings);
     } catch (error) {
       console.error("Error fetching bookings:", error);
-      toast.error(
-        error.response?.data?.message || "Failed to load bookings"
-      );
+      if (!silent) {
+        toast.error(
+          error.response?.data?.message || "Failed to load bookings"
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     fetchBookings();
   }, [fetchBookings]);
+
+  useRealtimeRefresh("booking:changed", () =>
+    fetchBookings({ silent: true })
+  );
 
   const cancelBooking = async (bookingId) => {
     try {

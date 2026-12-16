@@ -12,6 +12,7 @@ import {
   uploadAvatarBuffer,
   destroyCloudinaryAsset,
 } from "../../utils/cloudinary.js";
+import { emitUserChanged } from "../../realtime/index.js";
 
 const AVATAR_FOLDER = "TurfKaro/avatars/users";
 
@@ -57,6 +58,7 @@ export const updateProfile = async (req, res) => {
     user.name = name;
     user.phone = phone;
     await user.save();
+    emitUserChanged({ userId: user._id, action: "updated" });
 
     return res.status(200).json({
       success: true,
@@ -134,6 +136,7 @@ export const uploadAvatar = async (req, res) => {
     await user.save();
 
     if (oldPublicId) await destroyCloudinaryAsset(oldPublicId);
+    emitUserChanged({ userId: user._id, action: "updated" });
 
     return res.status(200).json({
       success: true,
@@ -164,6 +167,7 @@ export const removeAvatar = async (req, res) => {
     await user.save();
 
     if (oldPublicId) await destroyCloudinaryAsset(oldPublicId);
+    emitUserChanged({ userId: user._id, action: "updated" });
 
     return res.status(200).json({
       success: true,

@@ -23,11 +23,12 @@ const ProfileMenu = () => {
         <Avatar
           src={user.avatar}
           name={name}
-          className="h-9 w-9 border-2 border-tk-accent"
+          className="h-12 w-12 border-2 border-tk-accent"
+          textClassName="text-sm"
         />
       ) : (
-        <span className="bg-tk-accent-15 inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-tk-accent text-tk-accent">
-          <UserRound size={18} />
+        <span className="bg-tk-accent-15 inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-tk-accent text-tk-accent">
+          <UserRound size={20} />
         </span>
       )}
     </Link>

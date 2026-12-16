@@ -29,7 +29,7 @@ const Navbar = () => {
         action={
           <Link
             to="/login"
-            className="rounded-full bg-tk-accent px-4 py-2 text-sm font-semibold text-tk-on-accent hover:brightness-95"
+            className="inline-flex h-9 items-center rounded-full bg-tk-accent px-4 text-sm font-semibold leading-none text-tk-on-accent hover:brightness-95"
           >
             Login
           </Link>
@@ -51,7 +51,7 @@ const Navbar = () => {
       action={
         <button
           onClick={handleLogout}
-          className="inline-flex items-center gap-2 rounded-full border border-tk-border px-3 py-2 text-sm font-semibold text-tk-text hover:border-tk-accent"
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-tk-border px-3 text-sm font-semibold leading-none text-tk-text hover:border-tk-accent"
         >
           <LogOut className="h-4 w-4" />
           <span className="hidden sm:inline">Logout</span>

@@ -1,37 +1,47 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import axiosInstance from "../useAxiosInstance";
+import useRealtimeRefresh from "../../realtime/useRealtimeRefresh";
+
+const matchesTerm = (user, term) =>
+  user.name?.toLowerCase().includes(term) ||
+  user.email?.toLowerCase().includes(term);
 
 const useUsers = () => {
   const [users, setUsers] = useState([]);
   const [filteredUsers, setFilteredUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const searchTermRef = useRef("");
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
-      // Replace this with your actual API call
       const response = await axiosInstance.get("/api/admin/users/all");
       const result = await response.data;
-      setUsers(result.users);
-      setFilteredUsers(result.users);
-      setLoading(false);
+      const list = result.users || [];
+      const term = searchTermRef.current.trim().toLowerCase();
+      setUsers(list);
+      setFilteredUsers(term ? list.filter((user) => matchesTerm(user, term)) : list);
     } catch (err) {
+      // Keep the last known list if a background refresh fails.
+    } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [fetchUsers]);
+
+  useRealtimeRefresh("user:changed", fetchUsers);
 
   const handleSearch = useCallback(
     (term) => {
       setSearchTerm(term);
-      const filtered = users.filter(
-        (user) =>
-          user.name.toLowerCase().includes(term.toLowerCase()) ||
-          user.email.toLowerCase().includes(term.toLowerCase())
+      searchTermRef.current = term;
+      const needle = term.trim().toLowerCase();
+      setFilteredUsers(
+        needle ? users.filter((user) => matchesTerm(user, needle)) : users
       );
-      setFilteredUsers(filtered);
     },
     [users]
   );

@@ -1,31 +1,36 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import toast from "react-hot-toast";
 import axiosInstance from "../useAxiosInstance";
+import useRealtimeRefresh from "../../realtime/useRealtimeRefresh";
 
 const useTurfManagement = () => {
   const [turfs, setTurfs] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const fetchTurfs = async () => {
-    setIsLoading(true);
+  const fetchTurfs = useCallback(async (options = {}) => {
+    const silent = options?.silent === true;
+    if (!silent) setIsLoading(true);
     try {
       const response = await axiosInstance.get("/api/owner/turf/all");
       const result = await response.data;
       setTurfs(result);
+      setError(null);
     } catch (err) {
-      setError("Failed to fetch turfs");
+      if (!silent) setError("Failed to fetch turfs");
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
-  };
+  }, []);
+
+  useRealtimeRefresh("turf:changed", () => fetchTurfs({ silent: true }));
 
   const editTurf = async (updatedTurf, turfId) => {
     try {
       await axiosInstance.put(`/api/owner/turf/${turfId}`, updatedTurf);
       toast.success("Turf updated");
       // Re-fetch so the card keeps the server-computed average rating.
-      await fetchTurfs();
+      await fetchTurfs({ silent: true });
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to update turf");
     }

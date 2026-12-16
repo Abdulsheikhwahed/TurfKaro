@@ -12,6 +12,7 @@ import {
   uploadAvatarBuffer,
   destroyCloudinaryAsset,
 } from "../../utils/cloudinary.js";
+import { emitOwnerChanged } from "../../realtime/index.js";
 
 const avatarFolderFor = (role) =>
   role === "admin"
@@ -60,6 +61,7 @@ export const updateProfile = async (req, res) => {
     owner.name = name;
     owner.phone = phone;
     await owner.save();
+    emitOwnerChanged({ ownerId: owner._id, action: "updated" });
 
     return res.status(200).json({
       success: true,
@@ -140,6 +142,7 @@ export const uploadAvatar = async (req, res) => {
     await owner.save();
 
     if (oldPublicId) await destroyCloudinaryAsset(oldPublicId);
+    emitOwnerChanged({ ownerId: owner._id, action: "updated" });
 
     return res.status(200).json({
       success: true,
@@ -170,6 +173,7 @@ export const removeAvatar = async (req, res) => {
     await owner.save();
 
     if (oldPublicId) await destroyCloudinaryAsset(oldPublicId);
+    emitOwnerChanged({ ownerId: owner._id, action: "updated" });
 
     return res.status(200).json({
       success: true,

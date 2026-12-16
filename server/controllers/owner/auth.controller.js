@@ -5,6 +5,10 @@ import Owner from "../../models/owner.model.js";
 import { validationResult } from "express-validator";
 import OwnerRequest from "../../models/ownerRequest.model.js";
 import { toPublicOwner } from "../../utils/profile.js";
+import {
+  emitOwnerChanged,
+  emitOwnerRequestChanged,
+} from "../../realtime/index.js";
 
 //  owner request controller when admin approves the owner, the owner can register and login
 
@@ -27,6 +31,10 @@ export const ownerRequest = async (req, res) => {
       phone,
     });
     await newOwnerRequest.save();
+    emitOwnerRequestChanged({
+      requestId: newOwnerRequest._id,
+      action: "created",
+    });
     return res
       .status(201)
       .json({ success: true, message: "Owner request created successfully" });
@@ -79,6 +87,7 @@ export const registerOwner = async (req, res) => {
       password: hashedPassword,
     });
     await newOwner.save();
+    emitOwnerChanged({ ownerId: newOwner._id, action: "created" });
     const token = generateOwnerToken(newOwner);
     return res.status(201).json({
       success: true,

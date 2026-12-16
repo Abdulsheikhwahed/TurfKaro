@@ -1,5 +1,6 @@
 import Review from "../../models/review.model.js";
 import Turf from "../../models/turf.model.js";
+import { emitReviewChanged } from "../../realtime/index.js";
 
 
 export const addReview = async (req, res) => {
@@ -24,6 +25,11 @@ export const addReview = async (req, res) => {
     turf.reviews.push(review._id);
     
     await Promise.all([turf.save(), review.save()]);
+    emitReviewChanged({
+      ownerId: turf.owner,
+      turfId: id,
+      reviewId: review._id,
+    });
     return res.status(201).json({ message: "Review added successfully" });
   } catch (error) {
     console.error("Error in addReview", error);
