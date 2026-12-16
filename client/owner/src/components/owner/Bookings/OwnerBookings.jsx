@@ -1,5 +1,7 @@
 import useOwnerBookings from "@hooks/owner/useOwnerBookings";
 import BookingsSkeleton from "./BookingsSkeleton";
+import IdentityHoverCard from "@components/common/IdentityHoverCard";
+import Avatar from "@components/common/Avatar";
 import { format } from "date-fns";
 import { ArrowUpDown, Calendar, Clock, IndianRupee } from "lucide-react";
 
@@ -86,7 +88,7 @@ const OwnerBookings = () => {
           <thead>
             <tr>
               <th>Turf</th>
-              <th>User</th>
+              <th>Who</th>
               <th onClick={() => requestSort("startTime")} className="cursor-pointer select-none">
                 Start Time {sortArrow("startTime")}
               </th>
@@ -114,12 +116,24 @@ const OwnerBookings = () => {
                 <tr key={booking.id}>
                   <td className="whitespace-nowrap font-medium">{booking.turfName || "—"}</td>
                   <td>
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
-                        {(booking.userName || "?").trim().charAt(0).toUpperCase()}
+                    <IdentityHoverCard
+                      name={booking.userName || "Unknown player"}
+                      phone={booking.userPhone}
+                      email={booking.userEmail}
+                      avatar={booking.userAvatar}
+                      subtitle="Player"
+                      className="max-w-[240px]"
+                    >
+                      <Avatar
+                        src={booking.userAvatar}
+                        name={booking.userName || "Unknown"}
+                        className="h-7 w-7"
+                        textClassName="text-[11px]"
+                      />
+                      <span className="truncate font-medium">
+                        {booking.userName || "Unknown"}
                       </span>
-                      <span className="truncate">{booking.userName || "Unknown"}</span>
-                    </div>
+                    </IdentityHoverCard>
                   </td>
                   <td className="whitespace-nowrap">
                     <Clock size={14} className="mr-1 inline text-base-content/50" />

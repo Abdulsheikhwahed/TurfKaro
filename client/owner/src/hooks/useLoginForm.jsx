@@ -42,7 +42,7 @@ const useLoginForm = () => {
       const result = await response.data;
       if (!result?.token || !result?.role) throw new Error("Login response was incomplete. Please try again.");
       axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${result.token}`;
-      dispatch(login({ token: result.token, role: result.role }));
+      dispatch(login({ token: result.token, role: result.role, user: result.user }));
       if (result.role === "owner") navigate("/owner", { replace: true });
       else if (result.role === "admin") navigate("/admin", { replace: true });
       else throw new Error("This account does not have an owner or admin role.");

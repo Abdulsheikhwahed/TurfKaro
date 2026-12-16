@@ -57,7 +57,7 @@ const useSignUpForm = () => {
         data
       );
       const result = await response.data;
-        dispatch(login({ token: result.token, role: result.role }));
+        dispatch(login({ token: result.token, role: result.role, user: result.user }));
         if (result.role === "owner") {
           navigate("/owner");
         } else if (result.role === "admin") {

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Calendar, Check, Clock, MapPin } from "lucide-react";
 import { inr } from "@components/command/DashboardUI";
+import IdentityHoverCard from "@components/common/IdentityHoverCard";
+import Avatar from "@components/common/Avatar";
 
 const IST = "Asia/Kolkata";
 
@@ -21,14 +23,6 @@ const dayLabel = (date) =>
     month: "short",
     timeZone: IST,
   });
-
-const initials = (name = "") =>
-  name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase())
-    .join("") || "?";
 
 const phaseFor = (booking, now) => {
   const start = new Date(booking.startTime).getTime();
@@ -142,11 +136,21 @@ const TodayBookings = ({ bookings = [] }) => {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
-                    {initials(booking.userName)}
-                  </span>
-                  <div className="min-w-0">
+                <IdentityHoverCard
+                  name={booking.userName || "Unknown player"}
+                  phone={booking.userPhone}
+                  email={booking.userEmail}
+                  avatar={booking.userAvatar}
+                  subtitle="Player"
+                  className="w-full min-w-0"
+                >
+                  <Avatar
+                    src={booking.userAvatar}
+                    name={booking.userName || "Unknown player"}
+                    className="h-8 w-8"
+                    textClassName="text-[11px]"
+                  />
+                  <div className="min-w-0 text-left">
                     <p className="truncate text-[13px] font-semibold">
                       {booking.userName || "Unknown player"}
                     </p>
@@ -154,7 +158,7 @@ const TodayBookings = ({ bookings = [] }) => {
                       {booking.userEmail || "—"}
                     </p>
                   </div>
-                </div>
+                </IdentityHoverCard>
 
                 <p className="flex items-center gap-1 text-[12px] text-base-content/70">
                   <MapPin size={13} className="shrink-0 text-base-content/50" />

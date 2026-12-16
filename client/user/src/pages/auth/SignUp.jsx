@@ -26,6 +26,13 @@ const SignUp = () => {
               error={errors.email}
             />
             <FormField
+              label="Phone Number (optional)"
+              name="phone"
+              type="tel"
+              register={register}
+              error={errors.phone}
+            />
+            <FormField
               label="Password"
               name="password"
               type="password"

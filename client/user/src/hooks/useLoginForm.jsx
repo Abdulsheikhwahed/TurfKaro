@@ -40,7 +40,7 @@ const useLoginForm = () => {
       const response = await axiosInstance.post("/api/user/auth/login", data);
       const result = await response.data;
       toast.success(result.message);
-      dispatch(login(result.token));
+      dispatch(login({ token: result.token, user: result.user }));
       navigate("/auth", { replace: true });
       axiosInstance.defaults.headers.common[
         "Authorization"

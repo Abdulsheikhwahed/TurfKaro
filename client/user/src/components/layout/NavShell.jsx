@@ -16,9 +16,14 @@ const mobileLink = ({ isActive }) =>
 
 // Floating pill navbar shared by the logged-out and logged-in menus.
 // links: [{ to, label, end }]    action: the button on the right (Login / Logout)
-const NavShell = ({ homePath, links, action }) => (
+// avatar: optional fixed top-right profile avatar
+const NavShell = ({ homePath, links, action, avatar }) => (
   <header className="fixed inset-x-0 top-3 z-50 flex justify-center px-3 font-ui">
-    <nav className="tk-glass flex w-full max-w-4xl items-center justify-between gap-2 rounded-full px-3 py-2 lg:w-auto lg:max-w-none lg:justify-center lg:gap-4">
+    <nav
+      className={`tk-glass relative flex w-full max-w-4xl items-center justify-between gap-2 rounded-full px-3 py-2 lg:w-auto lg:max-w-none lg:justify-center lg:gap-4 ${
+        avatar ? "pr-16 lg:pr-3" : ""
+      }`}
+    >
       <Link to={homePath} className="flex items-center pl-1" aria-label="TurfKaro home">
         <Logo className="h-8 w-auto object-contain" />
       </Link>
@@ -57,6 +62,12 @@ const NavShell = ({ homePath, links, action }) => (
         </div>
       </div>
     </nav>
+
+    {avatar && (
+      <div className="absolute right-3 top-0 z-[60] flex h-full items-center">
+        {avatar}
+      </div>
+    )}
   </header>
 );
 

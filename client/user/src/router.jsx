@@ -8,6 +8,7 @@ import TurfDetails from "./components/turf/TurfDetails";
 import BecomeOwner from "./features/becomeOwner/BecomeOwner";
 import ProtectedLayout from "./layouts/ProtectedLayout";
 import TurfBookingHistory from "./components/turf/TurfBookingHistory";
+import Profile from "./pages/Profile";
 import NotFound from "./components/common/NotFound";
 
 const router = createBrowserRouter([
@@ -63,6 +64,10 @@ const router = createBrowserRouter([
       {
         path: "booking-history",
         element: <TurfBookingHistory />,
+      },
+      {
+        path: "profile",
+        element: <Profile />,
       },
     ],
   },

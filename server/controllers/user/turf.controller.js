@@ -53,6 +53,37 @@ export const getTurfById = async (req, res) => {
   }
 };
 
+// get turf owner contact (protected: logged-in players only)
+export const getTurfOwnerContact = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const turf = await Turf.findById(id).populate(
+      "owner",
+      "name email phone avatar role"
+    );
+    if (!turf) {
+      return res.status(404).json({ message: "Turf not found" });
+    }
+    if (!turf.owner) {
+      return res.status(404).json({ message: "Owner details not available" });
+    }
+    const owner = turf.owner;
+    return res.status(200).json({
+      owner: {
+        id: String(owner._id),
+        name: owner.name || "Turf Owner",
+        email: owner.email || "",
+        phone: owner.phone || "",
+        avatar: owner.avatar || "",
+        role: owner.role || "owner",
+      },
+    });
+  } catch (error) {
+    console.log(chalk.red("Error in getTurfOwnerContact"), error);
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 // get time slots by turf id
 
 export const getTimeSlotByTurfId = async (req, res) => {

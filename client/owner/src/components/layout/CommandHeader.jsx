@@ -3,9 +3,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { LogOut, Menu, Plus, UserPlus } from "lucide-react";
 import ThemePicker from "../common/ThemePicker.jsx";
 import ThemeSwitcher from "../common/ThemeSwitcher.jsx";
+import Avatar from "../common/Avatar.jsx";
 import { logout } from "@redux/slices/authSlice.js";
 
 const titles = [
+  { match: "/admin/profile", crumb: "Account / Profile", title: "Profile Settings" },
   { match: "/admin/owner-requests/new", crumb: "Operations / Owner Requests", title: "New Owner Requests" },
   { match: "/admin/owner-requests/rejected", crumb: "Operations / Owner Requests", title: "Rejected Requests" },
   { match: "/admin/owners", crumb: "Business / Owners", title: "Owners" },
@@ -14,6 +16,7 @@ const titles = [
   { match: "/admin/transactions", crumb: "Business / Revenue", title: "Revenue & Payments" },
   { match: "/admin", crumb: "Overview / Command Center", title: "Command Center" },
 
+  { match: "/owner/profile", crumb: "Account / Profile", title: "Profile Settings" },
   { match: "/owner/turfs", crumb: "Operations / My Turfs", title: "My Turfs" },
   { match: "/owner/add-turf", crumb: "Operations / Add Turf", title: "Add Turf" },
   { match: "/owner/bookings", crumb: "Operations / Bookings", title: "Bookings" },
@@ -31,20 +34,13 @@ const CommandHeader = ({ onMenu }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const role = useSelector((state) => state?.auth?.role);
-  const displayName = useSelector(
-    (state) => state?.auth?.user?.name || state?.auth?.name || ""
-  );
+  const user = useSelector((state) => state?.auth?.user);
+  const displayName = user?.name || "";
 
   const isAdmin = role === "admin";
   const { crumb, title } = getTitle(pathname);
   const roleLabel = isAdmin ? "Administrator" : "Turf Owner";
-  const initials =
-    (displayName || roleLabel)
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0].toUpperCase())
-      .join("") || "TK";
+  const profileHref = isAdmin ? "/admin/profile" : "/owner/profile";
 
   const handleLogout = () => {
     dispatch(logout());
@@ -88,17 +84,28 @@ const CommandHeader = ({ onMenu }) => {
         </Link>
 
         <div className="flex items-center gap-2 border-l border-base-content/10 pl-2">
-          <div className="tk-head flex h-8 w-8 items-center justify-center rounded bg-primary text-sm font-semibold text-primary-content">
-            {initials}
-          </div>
-          <div className="hidden flex-col xl:flex">
-            <span className="text-xs font-medium leading-tight">
-              {displayName || roleLabel}
-            </span>
-            <span className="tk-mono text-[11px] leading-tight text-base-content/55">
-              {roleLabel}
-            </span>
-          </div>
+          <Link
+            to={profileHref}
+            title="Profile settings"
+            aria-label="Profile settings"
+            className="flex items-center gap-2 rounded px-1 py-1 transition hover:bg-base-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <Avatar
+              src={user?.avatar}
+              name={displayName || roleLabel}
+              className="h-8 w-8"
+              shapeClass="rounded"
+              textClassName="text-sm"
+            />
+            <div className="hidden flex-col xl:flex">
+              <span className="text-xs font-medium leading-tight">
+                {displayName || roleLabel}
+              </span>
+              <span className="tk-mono text-[11px] leading-tight text-base-content/55">
+                {roleLabel}
+              </span>
+            </div>
+          </Link>
           <button
             type="button"
             onClick={handleLogout}

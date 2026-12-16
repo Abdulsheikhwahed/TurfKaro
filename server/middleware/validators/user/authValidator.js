@@ -3,6 +3,11 @@ import { body } from "express-validator";
 export const validateRegisterInput = [
   body("name").notEmpty().withMessage("Name is required"),
   body("email").isEmail().withMessage("Email is invalid"),
+  body("phone")
+    .optional({ values: "falsy" })
+    .trim()
+    .matches(/^[0-9+\-\s()]{7,20}$/)
+    .withMessage("Phone number is invalid"),
   body("password").notEmpty().withMessage("Password is required"),
   body("confirmPassword").custom((value, { req }) => {
     if (value !== req.body.password) {

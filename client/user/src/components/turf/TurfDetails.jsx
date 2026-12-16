@@ -4,6 +4,8 @@ import { useSelector } from "react-redux";
 import useTurfData from "../../hooks/useTurfData";
 import useReviews from "../../hooks/useReviews";
 import useReservation from "../../hooks/useReservation";
+import useTurfOwner from "../../hooks/useTurfOwner";
+import IdentityHoverCard from "../common/IdentityHoverCard";
 import Reviews from "../reviews/Reviews";
 import TurfDetailsSkeleton from "../ui/TurfDetailsSkeleton";
 import DateSelection from "../Reservation/DateSelection";
@@ -11,7 +13,7 @@ import TimeSelection from "../Reservation/TimeSelection";
 import DurationSelection from "../Reservation/DurationSelection";
 import ReservationSummary from "../Reservation/ReservationSummary";
 import TurfLocation from "./TurfLocation";
-import { MapPin, Clock, Activity, ArrowLeft, Share2, Sun, Droplets, Armchair, BriefcaseMedical, Users, Wrench, Zap, ParkingCircle, CreditCard, Banknote } from "lucide-react";
+import { MapPin, Clock, Activity, ArrowLeft, Share2, Sun, Droplets, Armchair, BriefcaseMedical, Users, Wrench, Zap, ParkingCircle, CreditCard, Banknote, UserRound } from "lucide-react";
 
 const TurfDetails = () => {
   const isLoggedIn = useSelector((state) => state.auth.isLoggedIn);
@@ -24,13 +26,13 @@ const TurfDetails = () => {
   const [paymentMethod, setPaymentMethod] = useState("online");
   const [selectedSports, setSelectedSports] = useState([]);
   const booking = useReservation(addKit);
+  const { owner, loading: ownerLoading } = useTurfOwner(id, isLoggedIn);
 
   if (loading) return <TurfDetailsSkeleton />;
   const turf = turfs.find((t) => t._id === id);
   if (!turf) return <div className="mx-auto mt-24 max-w-5xl px-4"><div className="alert alert-warning">Turf not found</div></div>;
 
   const photos = (turf.images?.length ? turf.images : [turf.image]).filter(Boolean);
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${turf.name}, ${turf.location}`)}`;
   const price = Number(booking.pricePerHour || turf.pricePerHour || 0);
   const convenienceFee = Math.round(price * booking.duration * 0.04);
   const total = price * booking.duration + convenienceFee + (addKit ? 100 : 0);
@@ -85,7 +87,7 @@ const TurfDetails = () => {
         </section>
 
         <section id="confirm-booking" className="mt-10 rounded-3xl border border-tk-border bg-tk-surface-2 p-5 sm:p-7">
-          <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-2xl font-bold">Confirm Booking</h2><p className="mt-1 text-sm text-tk-muted">Choose a date, start time and duration for your booking.</p></div><div><p className="text-xs text-tk-muted">Hourly rate</p><p className="text-2xl font-bold text-tk-accent">₹{price.toLocaleString("en-IN")}<span className="text-sm font-normal text-tk-muted">/hr</span></p></div></div>
+          <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-2xl font-bold">Confirm Booking</h2><p className="mt-1 text-sm text-tk-muted">Choose a date, start time and duration for your booking.</p><div className="mt-2 text-sm text-tk-muted">{isLoggedIn ? (ownerLoading ? (<span>Loading owner details…</span>) : owner ? (<span className="inline-flex flex-wrap items-center gap-1.5">Book this turf with{" "}<IdentityHoverCard name={owner.name} phone={owner.phone} email={owner.email} avatar={owner.avatar} subtitle="Turf Owner"><span className="bg-tk-accent-15 inline-flex items-center gap-1.5 rounded-full border border-tk-border px-2.5 py-1 text-xs font-semibold text-tk-accent transition hover:border-tk-accent"><UserRound size={13} />{owner.name}</span></IdentityHoverCard></span>) : (<span>Owner details unavailable right now.</span>)) : (<button type="button" onClick={() => navigate("/login")} className="font-semibold text-tk-accent hover:underline">Log in to see owner details</button>)}</div></div><div><p className="text-xs text-tk-muted">Hourly rate</p><p className="text-2xl font-bold text-tk-accent">₹{price.toLocaleString("en-IN")}<span className="text-sm font-normal text-tk-muted">/hr</span></p></div></div>
           {sportNames.length > 0 && <div className="mt-5"><p className="mb-2 text-sm font-semibold">Select Sport &amp; Pitch</p><div className="flex flex-wrap gap-2">{sportNames.map((sport) => { const checked = selectedSports.includes(sport); return <button type="button" key={sport} onClick={() => setSelectedSports((prev) => checked ? prev.filter((s) => s !== sport) : [...prev, sport])} className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${checked ? "border-tk-accent bg-tk-accent-15 text-tk-accent" : "border-tk-border bg-tk-surface"}`}><span className={`flex h-4 w-4 items-center justify-center rounded border text-xs ${checked ? "border-tk-accent bg-tk-accent text-tk-on-accent" : "border-tk-border"}`}>{checked ? "✓" : ""}</span>{sport}</button>; })}</div></div>}
           <div className="mt-6"><DateSelection selectedDate={booking.selectedDate} handleDateChange={booking.handleDateChange}/></div>
           <div className="mt-6"><TimeSelection availableTimes={booking.availableTimes} selectedStartTime={booking.selectedStartTime} handleTimeSelection={booking.handleTimeSelection} isTimeSlotBooked={booking.isTimeSlotBooked} timeSlots={booking.timeSlots} duration={booking.duration}/></div>

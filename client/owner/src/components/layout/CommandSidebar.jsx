@@ -11,6 +11,7 @@ import {
   Star,
   Users,
   UserPlus,
+  UserRound,
   Building2,
   X,
 } from "lucide-react";
@@ -37,6 +38,11 @@ export const OWNER_GROUPS = [
     id: "management",
     label: "Management",
     items: [{ to: "/owner/reviews", label: "Reviews & Feedback", icon: Star }],
+  },
+  {
+    id: "account",
+    label: "Account",
+    items: [{ to: "/owner/profile", label: "Profile", icon: UserRound }],
   },
 ];
 
@@ -65,6 +71,11 @@ export const ADMIN_GROUPS = [
       { to: "/admin/users", label: "Users", icon: Users },
       { to: "/admin/transactions", label: "Revenue & Payments", icon: CreditCard },
     ],
+  },
+  {
+    id: "account",
+    label: "Account",
+    items: [{ to: "/admin/profile", label: "Profile", icon: UserRound }],
   },
 ];
 

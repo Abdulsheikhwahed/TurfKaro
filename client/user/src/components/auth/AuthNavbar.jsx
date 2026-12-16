@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { LogOut } from "lucide-react";
 import NavShell from "../layout/NavShell";
+import ProfileMenu from "../profile/ProfileMenu";
 import { logout } from "../../redux/slices/authSlice.js";
 
 const links = [
@@ -9,6 +10,7 @@ const links = [
   { to: "/auth/turfs", label: "Turfs" },
   { to: "/auth/booking-history", label: "My Bookings" },
   { to: "/auth/become-owner", label: "Become an Owner" },
+  { to: "/auth/profile", label: "Profile" },
 ];
 
 export default function AuthNavbar() {
@@ -24,6 +26,7 @@ export default function AuthNavbar() {
     <NavShell
       homePath="/auth"
       links={links}
+      avatar={<ProfileMenu />}
       action={
         <button
           onClick={handleLogout}

@@ -3,9 +3,11 @@ import chalk from "chalk";
 import User from "../../models/user.model.js";
 import { generateUserToken } from "../../utils/generateJwtToken.js";
 import { validationResult } from "express-validator";
+import { normalizePhone, toPublicUser } from "../../utils/profile.js";
 
 export const registerUser = async (req, res) => {
   const { name, email, password } = req.body;
+  const phone = normalizePhone(req.body.phone);
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ success: false, message: errors.array() });
@@ -20,12 +22,20 @@ export const registerUser = async (req, res) => {
     }
     const hashedPassword = await argon2.hash(password);
 
-    const newUser = new User({ name, email, password: hashedPassword });
+    const newUser = new User({
+      name,
+      email,
+      phone,
+      password: hashedPassword,
+    });
     await newUser.save();
     const token = generateUserToken(newUser._id);
-    return res
-      .status(201)
-      .json({ success: true, message: "User created successfully", token });
+    return res.status(201).json({
+      success: true,
+      message: "User created successfully",
+      token,
+      user: toPublicUser(newUser),
+    });
   } catch (err) {
     console.log(chalk.red(err.message));
     return res.status(400).json({ success: false, message: err.message });
@@ -52,9 +62,12 @@ export const loginUser = async (req, res) => {
         .json({ success: false, message: "Incorrect password" });
     }
     const token = generateUserToken(user._id);
-    return res
-      .status(200)
-      .json({ success: true, message: "Login successful", token });
+    return res.status(200).json({
+      success: true,
+      message: "Login successful",
+      token,
+      user: toPublicUser(user),
+    });
   } catch (err) {
     console.log(chalk.red(err.message));
     return res.status(400).json({ success: false, message: err.message });

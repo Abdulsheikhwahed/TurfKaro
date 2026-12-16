@@ -48,6 +48,8 @@ export const getOwnerBookings = async (req, res) => {
           turfName: "$turf.name",
           userName: "$user.name",
           userEmail: "$user.email",
+          userPhone: "$user.phone",
+          userAvatar: "$user.avatar",
           totalPrice: 1,
           paymentMethod: 1,
           paymentStatus: 1,

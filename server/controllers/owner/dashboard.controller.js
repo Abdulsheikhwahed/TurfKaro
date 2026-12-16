@@ -156,6 +156,8 @@ export const getDashboardData = async (req, res) => {
             id: "$_id",
             userName: "$userInfo.name",
             userEmail: "$userInfo.email",
+            userPhone: "$userInfo.phone",
+            userAvatar: "$userInfo.avatar",
             turfName: "$turfInfo.name",
             startTime: "$slot.startTime",
             endTime: "$slot.endTime",

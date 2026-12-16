@@ -33,6 +33,7 @@ import {
 // 404 page
 
 import { NotFound } from "@components/common";
+import StaffProfile from "@components/profile/StaffProfile";
 
 const router = createBrowserRouter([
   {
@@ -82,6 +83,7 @@ const router = createBrowserRouter([
 
       { path: "turfs", element: <AllTurf /> },
       { path: "transactions", element: <TransactionSection /> },
+      { path: "profile", element: <StaffProfile /> },
     ],
   },
   {
@@ -98,6 +100,7 @@ const router = createBrowserRouter([
       { path: "reviews", element: <OwnerReviews /> },
       { path: "bookings", element: <OwnerBookings /> },
       { path: "block-slots", element: <BlockSlots /> },
+      { path: "profile", element: <StaffProfile /> },
     ],
   },
 ]);

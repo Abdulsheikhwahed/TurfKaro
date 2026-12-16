@@ -4,6 +4,7 @@ import { generateOwnerToken } from "../../utils/generateJwtToken.js";
 import Owner from "../../models/owner.model.js";
 import { validationResult } from "express-validator";
 import OwnerRequest from "../../models/ownerRequest.model.js";
+import { toPublicOwner } from "../../utils/profile.js";
 
 //  owner request controller when admin approves the owner, the owner can register and login
 
@@ -84,6 +85,7 @@ export const registerOwner = async (req, res) => {
       message: "Owner created successfully",
       token,
       role: newOwner.role,
+      user: toPublicOwner(newOwner),
     });
   } catch (err) {
     console.log(chalk.red(err.message));
@@ -120,6 +122,7 @@ export const loginOwner = async (req, res) => {
         message: "Login successful",
         token,
         role: owner.role,
+        user: toPublicOwner(owner),
       });
   } catch (err) {
     console.log(chalk.red(err.message));

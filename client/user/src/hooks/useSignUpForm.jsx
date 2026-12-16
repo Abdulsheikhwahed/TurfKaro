@@ -6,7 +6,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import {login} from "../redux/slices/authSlice"
+import { login } from "../redux/slices/authSlice";
 
 const registerSchema = yup.object().shape({
   name: yup.string().required("Name is required"),
@@ -17,6 +17,10 @@ const registerSchema = yup.object().shape({
       /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/gm,
       "Enter a valid email"
     ),
+  phone: yup
+    .string()
+    .trim()
+    .matches(/^$|^[0-9+\-\s()]{7,20}$/, "Enter a valid phone number"),
   password: yup
     .string()
     .required("Enter your password")
@@ -28,8 +32,8 @@ const registerSchema = yup.object().shape({
 });
 
 const useSignUpForm = () => {
-  const dispatch = useDispatch()
-  const navigate = useNavigate()
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const {
     register,
@@ -40,7 +44,6 @@ const useSignUpForm = () => {
   });
 
   const onSubmit = async (data) => {
-
     setLoading(true);
     try {
       const response = await axiosInstance.post(
@@ -49,14 +52,17 @@ const useSignUpForm = () => {
       );
       const result = await response.data;
       toast.success(result.message);
-      dispatch(login(result.token));
+      dispatch(login({ token: result.token, user: result.user }));
       navigate("/auth", { replace: true });
       axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${result.token}`;
     } catch (error) {
       if (error.response) {
-        toast.error(error.response?.data?.message);
+        const message = error.response?.data?.message;
+        toast.error(
+          Array.isArray(message) ? message[0]?.msg || "Sign up failed" : message
+        );
       }
-    }finally{
+    } finally {
       setLoading(false);
     }
   };
