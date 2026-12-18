@@ -12,7 +12,8 @@ const useBookingConfirmation = (
   duration,
   pricePerHour,
   setLoading,
-  payableTotal
+  payableTotal,
+  addKit = false
 ) => {
   const navigate = useNavigate();
 
@@ -46,7 +47,14 @@ const useBookingConfirmation = (
     try {
       setLoading(true);
 
-      const order = await createOrder(paymentAmount);
+      const order = await createOrder({
+        turfId: id,
+        startTime: startTimeISO,
+        selectedTurfDate,
+        duration,
+        addKit: Boolean(addKit),
+        totalPrice: paymentAmount,
+      });
       setLoading(false);
 
       const razorpayResponse = await handlePayment(order.order, order.user);
@@ -57,6 +65,7 @@ const useBookingConfirmation = (
         startTime: startTimeISO,
         endTime: endTimeISO,
         totalPrice: paymentAmount,
+        addKit: Boolean(addKit),
         selectedTurfDate,
         paymentId: razorpayResponse.razorpay_payment_id,
         orderId: razorpayResponse.razorpay_order_id,
@@ -94,6 +103,7 @@ const useBookingConfirmation = (
           startTime: startTimeISO,
           endTime: endTimeISO,
           totalPrice: paymentAmount,
+          addKit: Boolean(addKit),
           selectedTurfDate,
         }
       );

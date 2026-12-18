@@ -6,6 +6,7 @@ import {
   Calendar,
   ChevronDown,
   CreditCard,
+  IndianRupee,
   LayoutDashboard,
   MapPin,
   PlusCircle,
@@ -31,6 +32,7 @@ export const OWNER_GROUPS = [
     items: [
       { to: "/owner/turfs", label: "My Turfs", icon: MapPin },
       { to: "/owner/add-turf", label: "Add Turf", icon: PlusCircle },
+      { to: "/owner/pricing", label: "Pricing & Rates", icon: IndianRupee },
       { to: "/owner/bookings", label: "Bookings", icon: Calendar },
       { to: "/owner/block-slots", label: "Block Time Slots", icon: Ban },
     ],

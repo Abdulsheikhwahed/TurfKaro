@@ -3,6 +3,12 @@ import Turf from "../../models/turf.model.js";
 import TimeSlot from "../../models/timeSlot.model.js";
 import Review from "../../models/review.model.js";
 import { format, parseISO, startOfDay } from "date-fns";
+import {
+  buildDayPrices,
+  buildPriceTable,
+  getPriceRange,
+  isWeekendDate,
+} from "../../utils/pricing.js";
 
 // get all turfs
 export const getAllTurfs = async (req, res) => {
@@ -27,6 +33,8 @@ export const getAllTurfs = async (req, res) => {
         ...turf,
         avgRating: s ? s.avgRating : 0,
         reviewCount: s ? s.reviewCount : 0,
+        ...getPriceRange(turf),
+        priceTable: buildPriceTable(turf),
       };
     });
 
@@ -46,7 +54,13 @@ export const getTurfById = async (req, res) => {
     if (!turf) {
       return res.status(404).json({ message: "Turf not found" });
     }
-    return res.status(200).json({ turf });
+    return res.status(200).json({
+      turf: {
+        ...turf.toObject(),
+        ...getPriceRange(turf),
+        priceTable: buildPriceTable(turf),
+      },
+    });
   } catch (error) {
     console.log(chalk.red("Error in getTurfById"), error);
     return res.status(500).json({ message: error.message });
@@ -101,14 +115,34 @@ export const getTimeSlotByTurfId = async (req, res) => {
   };
 
   try {
+    const turf = await Turf.findById(turfId).select(
+      "openTime closeTime pricePerHour pricing"
+    );
+    if (!turf) {
+      return res.status(404).json({ message: "Turf not found" });
+    }
+
     // get all time slot when there is no turfid  in Timeslot db
     const bookedTime = await TimeSlot.find(query).select("startTime endTime status blockReason");
-    const timeSlots = await Turf.findById(turfId).select([
-      "openTime",
-      "closeTime",
-      "pricePerHour",
-    ]);
-    return res.status(200).json({ timeSlots, bookedTime });
+    const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(String(date || ""))
+      ? String(date)
+      : new Date().toISOString().slice(0, 10);
+    const timeSlots = {
+      openTime: turf.openTime,
+      closeTime: turf.closeTime,
+      pricePerHour: turf.pricePerHour,
+      pricing: turf.pricing || null,
+    };
+    const priceTable = buildPriceTable(turf);
+    const dayPrices = buildDayPrices(turf, dateStr);
+
+    return res.status(200).json({
+      timeSlots,
+      bookedTime,
+      priceTable,
+      dayPrices,
+      dayType: isWeekendDate(dateStr) ? "weekend" : "weekday",
+    });
   } catch (error) {
     console.log(chalk.red("Error in getTimeSlotByTurfId"), error);
     return res.status(500).json({ message: error.message });

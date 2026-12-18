@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Edit2, Trash2, Clock, MapPin, Tag, Star, Images } from "lucide-react";
+import { Edit2, Trash2, Clock, MapPin, Tag, Star, Images, IndianRupee } from "lucide-react";
 
-const TurfCard = ({ turf, onEdit, onDelete, onManagePhotos }) => {
+const TurfCard = ({ turf, onEdit, onDelete, onManagePhotos, onPricing }) => {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -41,7 +41,11 @@ const TurfCard = ({ turf, onEdit, onDelete, onManagePhotos }) => {
         </div>
         <div className="flex items-center mt-2 text-sm">
           <Tag size={14} className="mr-2" />
-          <span>₹{turf.pricePerHour}/hour</span>
+          <span>
+            {turf.priceFrom != null && turf.priceTo != null && turf.priceFrom !== turf.priceTo
+              ? `₹${turf.priceFrom}–₹${turf.priceTo}/hour`
+              : `₹${turf.pricePerHour}/hour`}
+          </span>
         </div>
         <div className="flex items-center mt-2 text-sm">
           <Clock size={14} className="mr-2" />
@@ -63,6 +67,14 @@ const TurfCard = ({ turf, onEdit, onDelete, onManagePhotos }) => {
               onClick={() => setConfirming(true)}
             >
               <Trash2 size={14} className="mr-1" /> Delete
+            </button>
+          )}
+          {onPricing && (
+            <button
+              className="btn btn-secondary btn-outline btn-sm"
+              onClick={() => onPricing(turf)}
+            >
+              <IndianRupee size={14} className="mr-1" /> Pricing
             </button>
           )}
           {onManagePhotos && (

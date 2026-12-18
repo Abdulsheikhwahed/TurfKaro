@@ -16,24 +16,82 @@ import generateEmail, {
 import User from "../../models/user.model.js";
 import Owner from "../../models/owner.model.js";
 import { emitBookingChanged } from "../../realtime/index.js";
+import { quoteFromRequest } from "../../utils/pricing.js";
 import { format, parseISO } from "date-fns";
+
+const priceChangedResponse = (res, message, quote) =>
+  res.status(409).json({
+    success: false,
+    code: "PRICE_CHANGED",
+    message,
+    quote,
+  });
 
 export const createOrder = async (req, res) => {
   const userId = req.user.user;
   try {
-    const { totalPrice } = req.body;
+    const { turfId, startTime, duration, addKit = false, totalPrice } =
+      req.body || {};
+    const hours = Number(duration);
+    if (
+      !turfId ||
+      !startTime ||
+      !Number.isInteger(hours) ||
+      hours < 1 ||
+      hours > 24
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Missing or invalid booking details" });
+    }
+
     // select only name and contact and email
-    const user = await User.findById(userId).select("name  email");
+    const [user, turf] = await Promise.all([
+      User.findById(userId).select("name  email"),
+      Turf.findById(turfId).select("pricePerHour openTime closeTime pricing"),
+    ]);
     if (!user) {
       return res.status(400).json({ message: "User not found" });
     }
+    if (!turf) {
+      return res.status(404).json({ message: "Turf not found" });
+    }
+
+    let quote;
+    try {
+      quote = quoteFromRequest(turf, {
+        startTime,
+        selectedTurfDate: req.body?.selectedTurfDate,
+        duration: hours,
+        addKit: Boolean(addKit),
+      });
+    } catch (err) {
+      return res.status(400).json({ message: err.message });
+    }
+
+    if (
+      totalPrice !== undefined &&
+      totalPrice !== null &&
+      Math.round(Number(totalPrice)) !== quote.total
+    ) {
+      return priceChangedResponse(
+        res,
+        "Pricing for this slot has changed. Please refresh the rates and try again.",
+        quote
+      );
+    }
+
     const options = {
-      amount: totalPrice * 100,
+      amount: quote.total * 100,
       currency: "INR",
       receipt: `receipt${Date.now()}`,
+      notes: {
+        turfId: String(turf._id),
+        userId: String(userId),
+      },
     };
     const order = await razorpay.orders.create(options);
-    return res.status(200).json({ order, user });
+    return res.status(200).json({ order, user, quote });
   } catch (error) {
     return res.status(400).json({ message: error.message });
   }
@@ -49,6 +107,7 @@ export const verifyPayment = async (req, res) => {
     endTime,
     selectedTurfDate,
     totalPrice,
+    addKit = false,
     paymentId,
     orderId,
     razorpay_signature,
@@ -91,6 +150,31 @@ export const verifyPayment = async (req, res) => {
         .json({ success: false, message: "Turf not found" });
     }
 
+    // Recompute the authoritative slot price; never trust the client amount.
+    let quote;
+    try {
+      quote = quoteFromRequest(turf, {
+        startTime,
+        selectedTurfDate,
+        duration,
+        addKit: Boolean(addKit),
+      });
+    } catch (err) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+    if (
+      totalPrice !== undefined &&
+      totalPrice !== null &&
+      Math.round(Number(totalPrice)) !== quote.total
+    ) {
+      return priceChangedResponse(
+        res,
+        "Payment amount does not match the current slot price. Please refresh and try again.",
+        quote
+      );
+    }
+    const amount = quote.total;
+
     // Server-side overlap protection: check the entire requested interval, not just its start.
     const conflict = await TimeSlot.findOne({ turf: turfId, startTime: { $lt: adjustedEndTime }, endTime: { $gt: adjustedStartTime } });
     if (conflict) {
@@ -114,7 +198,7 @@ export const verifyPayment = async (req, res) => {
         user: userId,
         turf: turfId,
         timeSlot: null, // Will be updated after TimeSlot is created
-        totalPrice,
+        totalPrice: amount,
         passCode,
         qrCode: QRcode,
         status: "confirmed",
@@ -149,7 +233,7 @@ export const verifyPayment = async (req, res) => {
       formattedDate,
       formattedStartTime,
       formattedEndTime,
-      totalPrice,
+      amount,
       QRcode
     );
 
@@ -159,6 +243,8 @@ export const verifyPayment = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Booking successful, Check your email for the receipt",
+      totalPrice: amount,
+      quote,
     });
   } catch (error) {
     console.error("Error in verifyPayment", error);
@@ -179,6 +265,7 @@ export const bookOffline = async (req, res) => {
     endTime,
     selectedTurfDate,
     totalPrice,
+    addKit = false,
   } = req.body;
 
   try {
@@ -190,8 +277,9 @@ export const bookOffline = async (req, res) => {
       !startTime ||
       !endTime ||
       !selectedTurfDate ||
-      !hours ||
+      !Number.isInteger(hours) ||
       hours < 1 ||
+      hours > 24 ||
       !amount ||
       amount <= 0
     ) {
@@ -217,6 +305,27 @@ export const bookOffline = async (req, res) => {
     if (!turf) {
       return res.status(404).json({ success: false, message: "Turf not found" });
     }
+
+    // The server quote is authoritative for both display and stored totals.
+    let quote;
+    try {
+      quote = quoteFromRequest(turf, {
+        startTime,
+        selectedTurfDate,
+        duration: hours,
+        addKit: Boolean(addKit),
+      });
+    } catch (err) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+    if (Math.round(amount) !== quote.total) {
+      return priceChangedResponse(
+        res,
+        "Pricing for this slot has changed. Please refresh the rates and try again.",
+        quote
+      );
+    }
+    const payable = quote.total;
 
     // Same overlap protection as the online flow.
     const conflict = await TimeSlot.findOne({
@@ -245,7 +354,7 @@ export const bookOffline = async (req, res) => {
       user: userId,
       turf: turfId,
       timeSlot: timeSlot._id,
-      totalPrice: amount,
+      totalPrice: payable,
       passCode,
       qrCode: QRcode,
       status: "confirmed",
@@ -275,20 +384,20 @@ export const bookOffline = async (req, res) => {
       formattedDate,
       formattedStartTime,
       formattedEndTime,
-      amount,
+      payable,
       QRcode
     );
     await generateEmail(
       user.email,
       "Booking Confirmed — Pay at Turf",
-      `${htmlContent}<p><strong>Payment mode:</strong> Pay at the turf (offline). Please pay ₹${amount} at the venue.</p>`
+      `${htmlContent}<p><strong>Payment mode:</strong> Pay at the turf (offline). Please pay ₹${payable} at the venue.</p>`
     );
     const owner = await Owner.findById(turf.owner).select("email name");
     if (owner?.email) {
       await generateEmail(
         owner.email,
         "New TurfKaro offline booking",
-        `<p>A new pay-at-turf booking was confirmed for ${turf.name}.</p><p>${formattedDate}, ${formattedStartTime} - ${formattedEndTime}</p><p>Customer: ${user.name} (${user.email})</p><p>Amount to collect at the venue: ₹${amount}</p>`
+        `<p>A new pay-at-turf booking was confirmed for ${turf.name}.</p><p>${formattedDate}, ${formattedStartTime} - ${formattedEndTime}</p><p>Customer: ${user.name} (${user.email})</p><p>Amount to collect at the venue: ₹${payable}</p>`
       );
     }
 
@@ -296,6 +405,8 @@ export const bookOffline = async (req, res) => {
       success: true,
       message: "Booking confirmed. Please pay at the turf when you play.",
       bookingId: booking._id,
+      totalPrice: payable,
+      quote,
     });
   } catch (error) {
     console.error("Error in bookOffline", error);

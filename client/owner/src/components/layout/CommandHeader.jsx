@@ -19,6 +19,7 @@ const titles = [
   { match: "/owner/profile", crumb: "Account / Profile", title: "Profile Settings" },
   { match: "/owner/turfs", crumb: "Operations / My Turfs", title: "My Turfs" },
   { match: "/owner/add-turf", crumb: "Operations / Add Turf", title: "Add Turf" },
+  { match: "/owner/pricing", crumb: "Operations / Pricing & Rates", title: "Pricing & Rates" },
   { match: "/owner/bookings", crumb: "Operations / Bookings", title: "Bookings" },
   { match: "/owner/block-slots", crumb: "Operations / Block Time Slots", title: "Block Time Slots" },
   { match: "/owner/reviews", crumb: "Management / Reviews & Feedback", title: "Reviews & Feedback" },

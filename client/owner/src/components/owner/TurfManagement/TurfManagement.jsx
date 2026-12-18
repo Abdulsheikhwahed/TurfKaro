@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import useTurfManagement from "@hooks/owner/useTurfManagement";
 import EditTurfForm from "./EditTurfForm";
 import TurfCardSkeleton from "./TurfCardSkeleton";
@@ -6,6 +7,7 @@ import TurfCard from "./TurfCard";
 import TurfPhotosModal from "./TurfPhotosModal";
 
 const TurfManagement = () => {
+  const navigate = useNavigate();
   const {
     turfs,
     isLoading,
@@ -80,6 +82,7 @@ const TurfManagement = () => {
                   onEdit={() => handleEdit(turf)}
                   onDelete={handleDelete}
                   onManagePhotos={() => setPhotosTurfId(turf._id)}
+                  onPricing={() => navigate(`/owner/pricing?turf=${turf._id}`)}
                 />
               )}
             </div>

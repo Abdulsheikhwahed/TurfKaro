@@ -6,6 +6,11 @@ import fs from "fs/promises";
 import Review from "../../models/review.model.js"
 import Booking from "../../models/booking.model.js";
 import { emitTurfChanged } from "../../realtime/index.js";
+import {
+  buildPriceTable,
+  getPriceRange,
+  normalizePricingInput,
+} from "../../utils/pricing.js";
 
 // Multer writes uploads to disk; Cloudinary only needs the file once.
 const cleanupLocalFiles = async (files = []) => {
@@ -132,6 +137,7 @@ export const getTurfByOwner = async (req, res) => {
         return {
           ...turf.toObject(),
           avgRating: avgRating[0] ? avgRating[0].avgRating : 0,
+          ...getPriceRange(turf),
         };
       })
     );
@@ -186,6 +192,41 @@ export const editTurfById = async (req, res) => {
     return res.status(500).json({ success: false, message: err.message });
   }
 };
+// Save peak/off-peak bands and the hour-by-hour price table for one turf.
+export const updateTurfPricing = async (req, res) => {
+  try {
+    const owner = req.owner.id;
+    const turf = await Turf.findOne({ _id: req.params.id, owner });
+    if (!turf) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Turf not found" });
+    }
+
+    let normalized;
+    try {
+      normalized = normalizePricingInput(req.body?.pricing, turf);
+    } catch (err) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+
+    turf.pricing = normalized;
+    await turf.save();
+    emitTurfChanged({ ownerId: owner, turfId: turf._id, action: "pricing" });
+
+    return res.status(200).json({
+      success: true,
+      message: "Pricing saved. Players now see the new rates.",
+      pricing: turf.pricing,
+      ...getPriceRange(turf),
+      priceTable: buildPriceTable(turf),
+    });
+  } catch (err) {
+    console.error(chalk.red(err.message));
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 // delete turf by id
 export const deleteTurfById = async (req, res) => {
   const owner = req.owner.id;

@@ -3,7 +3,8 @@ import useDateSelection from "./useDateSelection";
 import useTimeSelection from "./useTimeSelection";
 import useDurationSelection from "./useDurationSelection";
 import useBookingConfirmation from "./useBookingConfirmation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { quoteFromDayPrices } from "../utils/pricing";
 
 const useReservation = (addKit = false) => {
   const { id } = useParams();
@@ -13,9 +14,9 @@ const useReservation = (addKit = false) => {
   const [bookedTime, setBookedTime] = useState([]);
   const [timeSlots, setTimeSlots] = useState({ openTime: "", closeTime: "" });
   const [pricePerHour, setPricePerHour] = useState(0);
+  const [dayPrices, setDayPrices] = useState([]);
+  const [dayType, setDayType] = useState("weekday");
   const [duration, setDuration] = useState(1);
-
-
 
   const { handleDateChange } = useDateSelection(
     setSelectedDate,
@@ -33,7 +34,9 @@ const useReservation = (addKit = false) => {
       setPricePerHour,
       bookedTime,
       timeSlots,
-      setDuration
+      setDuration,
+      setDayPrices,
+      setDayType
     );
 
   const { handleDurationChange, isDurationAvailable } = useDurationSelection(
@@ -43,17 +46,32 @@ const useReservation = (addKit = false) => {
     setDuration
   );
 
-  const payableTotal = pricePerHour * duration + Math.round(pricePerHour * duration * 0.04) + (addKit ? 100 : 0);
-
-  const { confirmReservation, confirmOfflineReservation } = useBookingConfirmation(
-    id,
-    selectedDate,
-    selectedStartTime,
-    duration,
-    pricePerHour,
-    setLoading,
-    payableTotal
+  // Itemized quote matching the server pricing rules for the selected date.
+  const quote = useMemo(
+    () =>
+      quoteFromDayPrices({
+        dayPrices,
+        startTime: selectedStartTime,
+        duration,
+        basePrice: pricePerHour || 0,
+        addKit,
+      }),
+    [dayPrices, selectedStartTime, duration, pricePerHour, addKit]
   );
+
+  const payableTotal = quote.total;
+
+  const { confirmReservation, confirmOfflineReservation } =
+    useBookingConfirmation(
+      id,
+      selectedDate,
+      selectedStartTime,
+      duration,
+      pricePerHour,
+      setLoading,
+      payableTotal,
+      addKit
+    );
 
   return {
     selectedDate,
@@ -61,6 +79,10 @@ const useReservation = (addKit = false) => {
     duration,
     availableTimes,
     timeSlots,
+    dayPrices,
+    dayType,
+    quote,
+    payableTotal,
     handleDateChange,
     handleTimeSelection,
     handleDurationChange,

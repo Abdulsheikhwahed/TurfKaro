@@ -16,6 +16,7 @@ import {
   OwnerReviews,
   OwnerBookings,
   BlockSlots,
+  PricingStudio,
   ProtectedRoute,
 } from "@components/owner";
 
@@ -97,6 +98,7 @@ const router = createBrowserRouter([
       { path: "", element: <OwnerDashboard /> },
       { path: "add-turf", element: <AddTurf /> },
       { path: "turfs", element: <TurfManagement /> },
+      { path: "pricing", element: <PricingStudio /> },
       { path: "reviews", element: <OwnerReviews /> },
       { path: "bookings", element: <OwnerBookings /> },
       { path: "block-slots", element: <BlockSlots /> },

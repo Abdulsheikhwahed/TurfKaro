@@ -1,11 +1,13 @@
-import toast from "react-hot-toast";
 import axiosInstance from "../hooks/useAxiosInstance";
 
-export const createOrder = async (totalPrice) => {
-  const response = await axiosInstance.post("/api/user/booking/create-order", {
-    totalPrice,
-  });
-    return response.data;
+export const createOrder = async (payload) => {
+  const body =
+    typeof payload === "number" ? { totalPrice: payload } : payload;
+  const response = await axiosInstance.post(
+    "/api/user/booking/create-order",
+    body
+  );
+  return response.data;
 };
 
 export const handlePayment = async (order,user) => {

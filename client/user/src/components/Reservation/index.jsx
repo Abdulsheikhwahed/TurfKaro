@@ -13,6 +13,9 @@ const Reservation = () => {
     availableTimes,
     timeSlots,
     pricePerHour,
+    dayPrices,
+    dayType,
+    quote,
     handleDateChange,
     handleTimeSelection,
     handleDurationChange,
@@ -40,6 +43,8 @@ if( loading) return <ReservationSkeleton />;
             isTimeSlotBooked={isTimeSlotBooked}
             timeSlots={timeSlots}
             duration={duration}
+            dayPrices={dayPrices}
+            dayType={dayType}
           />
           {selectedStartTime && (
             <DurationSelection
@@ -55,6 +60,7 @@ if( loading) return <ReservationSkeleton />;
               selectedStartTime={selectedStartTime}
               duration={duration}
               pricePerHour={pricePerHour}
+              quote={quote}
             />
           )}
           <div className="mt-6">

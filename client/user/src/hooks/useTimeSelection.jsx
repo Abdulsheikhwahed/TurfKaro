@@ -21,7 +21,9 @@ const useTimeSelection = (
   setPricePerHour,
   bookedTime,
   timeSlots,
-  setDuration
+  setDuration,
+  setDayPrices,
+  setDayType
 ) => {
   const availableTimes = useMemo(() => {
     if (!timeSlots.openTime || !timeSlots.closeTime) return [];
@@ -77,11 +79,17 @@ const useTimeSelection = (
 
       try {
         const response = await axiosInstance.get(
-          `/api/user/turf/timeslot?date=${date}&turfId=${turfIdToFetch}`
+          `/api/user/turf/timeSlot?date=${date}&turfId=${turfIdToFetch}`
         );
         const result = await response.data;
         setTimeSlots(result.timeSlots);
         setPricePerHour(result.timeSlots.pricePerHour);
+        if (setDayPrices) {
+          setDayPrices(Array.isArray(result.dayPrices) ? result.dayPrices : []);
+        }
+        if (setDayType) {
+          setDayType(result.dayType === "weekend" ? "weekend" : "weekday");
+        }
 
         const formattedBookedTime = result.bookedTime.map((booking) => ({
           ...booking,
@@ -107,7 +115,7 @@ const useTimeSelection = (
         console.log("Error in fetchByDate", error.message);
       }
     },
-    [setTimeSlots, setPricePerHour, setBookedTime]
+    [setTimeSlots, setPricePerHour, setBookedTime, setDayPrices, setDayType]
   );
 
   useEffect(() => {

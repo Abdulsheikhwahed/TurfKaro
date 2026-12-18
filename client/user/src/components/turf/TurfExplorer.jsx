@@ -63,10 +63,12 @@ const TurfExplorer = ({
     });
 
     // An explicit sort choice always wins, whichever tab is active.
+    const fromPrice = (turf) =>
+      Number(turf.priceFrom ?? turf.pricePerHour) || 0;
     if (sort === "price-asc") {
-      list = [...list].sort((a, b) => a.pricePerHour - b.pricePerHour);
+      list = [...list].sort((a, b) => fromPrice(a) - fromPrice(b));
     } else if (sort === "price-desc") {
-      list = [...list].sort((a, b) => b.pricePerHour - a.pricePerHour);
+      list = [...list].sort((a, b) => fromPrice(b) - fromPrice(a));
     } else if (sort === "rating") {
       list = [...list].sort(
         (a, b) =>
